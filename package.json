@@ -1,0 +1,23 @@
+{
+  "name": "surgamcapital-db",
+  "version": "1.0.0",
+  "description": "Database schema, migrations, and Drizzle ORM models for Surgam Capital",
+  "type": "module",
+  "main": "drizzle/schema.ts",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "drizzle-orm": "^0.44.7",
+    "mysql2": "^3.16.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.8",
+    "typescript": "~6.0.3"
+  }
+}
