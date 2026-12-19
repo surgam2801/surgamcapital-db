@@ -1,6 +1,6 @@
 # Surgam Capital PostgreSQL database
 
-Plain SQL for PostgreSQL 17 (local and AWS Aurora). It is separate from the MySQL Drizzle files in `drizzle/`, which it does not use or change.
+Plain SQL for PostgreSQL 17 (local and AWS Aurora).
 
 A local PostgreSQL 17 database, `surgam_dev`, with 71 tables: 17 history tables, the 52 from the Surgam Capital
 mobile backend plan, and 2 added later (`exch_clnt`, `folio_hldr`). All names follow the [naming standard](naming/NAMING_STANDARD.md).
@@ -30,6 +30,7 @@ mobile backend plan, and 2 added later (`exch_clnt`, `folio_hldr`). All names fo
 | `migration/V11__definitions.sql` | | Business definition of every table and column, stored as comments |
 | `setup_local.sql` | | Creates `surgam_dev` and runs all of the files above |
 | `rebuild_local.sql` | | Deletes and recreates `surgam_dev`; stops if any table has data |
+| `sample_data/` | | Fictional sample data for every main table; see below |
 
 ## Create the database on another PC
 
@@ -40,6 +41,33 @@ Run this from the repository root, and enter the local `postgres` password:
 ```
 
 It ends with `tables_created` and `71`. It stops if `surgam_dev` already exists.
+
+## Load sample data
+
+After the tables are created, run this from the repository root:
+
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -X -q -h localhost -U postgres -d surgam_dev -f postgres/sample_data/load_sample_data.sql
+```
+
+It ends with `tables_with_sample_data` and `55`: every main table, plus one history table that the
+load's own updates fill. It loads all or nothing, and stops if the tables already contain data.
+
+| File | Sample data |
+|---|---|
+| `01_reference_data.sql` | 3 fund houses, 5 categories, 6 schemes, daily NAVs and index values from June to December 2026, an AMFI import, articles, assistant answers |
+| `02_users_and_partners.sql` | 8 users: admin, operations, 2 distributors, 4 investors; commission rates, a family group, consents, audit events |
+| `03_kyc_bank_and_mandates.sql` | 4 KYC applications (one under review), bank accounts, mandates, exchange client codes |
+| `04_goals_and_support.sql` | 3 goals with their schemes, target asset mix, watchlists, support chats, callback requests |
+| `05_folios_orders_and_holdings.sql` | 5 folios (one joint), nominees and an opt-out, 6 orders, 2 SIPs with 7 instalments each, payments, transactions, holdings, December portfolio values, reports |
+
+All people, PANs, bank accounts, fund houses and NAVs are fictional. Emails use `example.com`, and
+"encrypted" values are placeholders. The password hashes match no password, so nobody can sign in
+with these users until the app sets real credentials.
+
+Once sample data is loaded, `rebuild_local.sql` refuses to run. To start again, delete the database
+in psql with `DROP DATABASE surgam_dev WITH (FORCE);`, which also deletes all of its data, then run
+`setup_local.sql` and the sample data again.
 
 ## Connect
 
