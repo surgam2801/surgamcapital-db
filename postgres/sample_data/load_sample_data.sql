@@ -4,6 +4,8 @@
 -- Everything is fictional: people, PANs, bank accounts, fund houses, schemes and NAVs.
 -- Once loaded, rebuild_local.sql refuses to run because the tables contain data.
 \set ON_ERROR_STOP on
+-- The files are UTF-8 (they contain Hindi text). Windows psql would otherwise read them as WIN1252.
+\encoding UTF8
 
 BEGIN;
 
