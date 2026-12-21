@@ -1,8 +1,10 @@
 # Data dictionary
 
-All 71 tables and 954 columns in `surgam_dev`. Names follow the [naming standard](naming/NAMING_STANDARD.md).
+All 95 tables and 1373 columns in `surgam_dev`. Names follow the [naming standard](naming/NAMING_STANDARD.md).
 
 Tables marked "assumed columns" already exist in the backend, but their real columns have not been checked.
+
+Columns listed after the audit columns were added in V13, because PostgreSQL adds new columns at the end.
 
 ## Tables
 
@@ -16,7 +18,9 @@ Tables marked "assumed columns" already exist in the backend, but their real col
 | [`bmrk_idx_val`](#bmrk_idx_val) | Benchmark Index Value | Daily closing value of each benchmark index, used to compare a scheme with its benchmark. | New in V5 |
 | [`bnk_acct`](#bnk_acct) | Bank Account | Bank accounts registered by an investor. SIP and purchase money comes from them and redemption money is paid into them. | New in V7 |
 | [`bnk_acct_hist`](#bnk_acct_hist) | Bank Account History | Earlier versions of bnk_acct rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
+| [`bse_rqst`](#bse_rqst) | BSE Request | Every call made to the BSE StAR MF exchange platform, with what was sent and received, kept as evidence if an order is disputed. | New in V12 |
 | [`clbk_rqst`](#clbk_rqst) | Callback Request | Requests from investors or visitors for a phone call at a chosen time. | New in V6 |
+| [`cmplnc_alrt`](#cmplnc_alrt) | Compliance Alert | Situations that the compliance team must look at, such as an order riskier than the investor's profile. | New in V12 |
 | [`cnsnt_rec`](#cnsnt_rec) | Consent Record | Proof of each consent a user gave, refused or withdrew, with the wording version and time. Rows are only added, never changed. | New in V7 |
 | [`cntnt_item`](#cntnt_item) | Content Item | Articles and fixed pages shown in the app, such as investor education, terms of use and the privacy policy, by language and version. | New in V5 |
 | [`data_prvdr_mstr`](#data_prvdr_mstr) | Data Provider Master | Outside sources that scheme and NAV data is imported from, such as AMFI. | Existing (assumed columns) |
@@ -28,6 +32,13 @@ Tables marked "assumed columns" already exist in the backend, but their real col
 | [`fmly_grp`](#fmly_grp) | Family Group | Families whose members' portfolios can be viewed together. Each investor still owns their own folios. | New in V6 |
 | [`fmly_grp_mbr`](#fmly_grp_mbr) | Family Group Member | Members of each family group and whether each one has agreed to share their portfolio. | New in V6 |
 | [`fmly_grp_mbr_hist`](#fmly_grp_mbr_hist) | Family Group Member History | Earlier versions of fmly_grp_mbr rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
+| [`fnd_fact`](#fnd_fact) | Fund Fact | Figures about a fund that no free source publishes, such as how long its manager has been in charge. Loaded from a sheet for now. | New in V12 |
+| [`fnd_scr`](#fnd_scr) | Fund Score | Score of every fund in a review, including those that failed, so a decision can be explained later. | New in V12 |
+| [`fnd_scr_ctgry`](#fnd_scr_ctgry) | Fund Score Category | SEBI fund categories that are scored, and the benchmark for each. A category that is not listed is not scored. | New in V12 |
+| [`fnd_scr_fctr`](#fnd_scr_fctr) | Fund Score Factor | What makes up a fund's score and how much each part counts. | New in V12 |
+| [`fnd_scr_fltr`](#fnd_scr_fltr) | Fund Score Filter | Minimums a fund must meet to be recommended. A fund without the figure fails too. | New in V12 |
+| [`fnd_scr_idx`](#fnd_scr_idx) | Fund Score Index | Index fund whose returns stand in for an index while bmrk_idx_val has no values for that index. | New in V12 |
+| [`fnd_scr_ver`](#fnd_scr_ver) | Fund Score Version | Versions of the rules used to score funds for the recommended list. A version that has been used is never changed; a change is a new version. | New in V12 |
 | [`folio`](#folio) | Folio | Account an investor holds with a fund house. One folio can hold several of that fund house's schemes. | New in V9 |
 | [`folio_hist`](#folio_hist) | Folio History | Earlier versions of folio rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
 | [`folio_hldr`](#folio_hldr) | Folio Holder | Second and third holders of a joint folio. The first holder is kept on the folio itself. | New in V9 |
@@ -35,9 +46,11 @@ Tables marked "assumed columns" already exist in the backend, but their real col
 | [`goal`](#goal) | Goal | Financial goals an investor is saving for, such as education or retirement, with the amount and year. | New in V6 |
 | [`goal_plan_line`](#goal_plan_line) | Goal Plan Line | Schemes chosen for a goal and the share of the goal's investment that goes to each. | New in V6 |
 | [`hldg`](#hldg) | Holding | Units an investor holds now in each scheme of a folio, worked out from confirmed transactions. | New in V9 |
+| [`ivstr_exch_prfl`](#ivstr_exch_prfl) | Investor Exchange Profile | What an exchange platform needs to know about an investor beyond KYC: occupation, income, address and FATCA answers. One row for each investor. | New in V12 |
 | [`ivstr_prfl`](#ivstr_prfl) | Investor Profile | Investor who owns the investments: identity confirmed by KYC, tax status, assigned distributor and app preferences. | New in V6 |
 | [`ivstr_prfl_hist`](#ivstr_prfl_hist) | Investor Profile History | Earlier versions of ivstr_prfl rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
 | [`ivstr_schm_wtchlst`](#ivstr_schm_wtchlst) | Investor Scheme Watchlist | Schemes a user has saved to follow. Saving a scheme is not an order. | Existing (assumed columns) |
+| [`job_lock`](#job_lock) | Job Lock | Makes sure only one copy of the API runs a background job at a time. | New in V12 |
 | [`kyc_doc`](#kyc_doc) | KYC Document | Files collected for KYC, such as the selfie used to match the applicant with their identity photo. Only the storage location is kept here. | New in V7 |
 | [`mndt`](#mndt) | Mandate | Standing permissions an investor gives the bank to debit SIP instalments automatically, by UPI AutoPay or eNACH. | New in V7 |
 | [`mndt_hist`](#mndt_hist) | Mandate History | Earlier versions of mndt rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
@@ -51,14 +64,26 @@ Tables marked "assumed columns" already exist in the backend, but their real col
 | [`ord_hist`](#ord_hist) | Order History | Earlier versions of ord rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
 | [`ord_line`](#ord_line) | Order Line | One scheme within an order. Each line is sent to the exchange platform separately and has its own result. | New in V8 |
 | [`ord_line_hist`](#ord_line_hist) | Order Line History | Earlier versions of ord_line rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
+| [`otp_chlng`](#otp_chlng) | OTP Challenge | One-time codes sent to confirm a registration, a sign-in, a password reset or an order. Only a hash of the code is kept. | New in V12 |
 | [`prtnr_prfl`](#prtnr_prfl) | Partner Profile | Mutual fund distributors (MFDs) registered with AMFI, through whom investors buy regular plans. The app calls them advisors. | New in V5 |
 | [`prtnr_prfl_hist`](#prtnr_prfl_hist) | Partner Profile History | Earlier versions of prtnr_prfl rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
+| [`prtnr_pyout_stmt`](#prtnr_pyout_stmt) | Partner Payout Statement | Monthly statement of what a distributor is paid: their share of the commission, less fees and taxes. | New in V12 |
 | [`prvdr_evnt`](#prvdr_evnt) | Provider Event | Notifications received from outside providers, such as KYC, payment and mandate updates, kept as received and processed once. | New in V7 |
 | [`ptfl_snpsht`](#ptfl_snpsht) | Portfolio Snapshot | Cost and market value of each holding at the end of each day, used for portfolio charts. | New in V9 |
 | [`pymt`](#pymt) | Payment | Money collected from an investor for an order or a SIP instalment. Redemption payouts are not recorded here. | New in V8 |
 | [`pymt_hist`](#pymt_hist) | Payment History | Earlier versions of pymt rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
 | [`rfrsh_tkn`](#rfrsh_tkn) | Refresh Token | Tokens that keep a user signed in without asking for the password again. Each one is used once and then replaced. | Existing (assumed columns) |
+| [`risk_ans_optn`](#risk_ans_optn) | Risk Answer Option | Answers an investor can choose for each risk question, with the points each one gives. | New in V12 |
+| [`risk_asst_rtn`](#risk_asst_rtn) | Risk Asset Return | Yearly return assumed for each asset class when a goal proposal is worked out. It is an assumption, not a promise. | New in V12 |
+| [`risk_mdl_ptfl`](#risk_mdl_ptfl) | Risk Model Portfolio | Which model portfolio is proposed for each risk tier and number of years to the goal. | New in V12 |
+| [`risk_prfl`](#risk_prfl) | Risk Profile | Result of each risk questionnaire an investor has answered. Every result is kept and the newest one counts. | New in V12 |
+| [`risk_ptfl_line`](#risk_ptfl_line) | Risk Portfolio Line | Fund categories in each model portfolio and the share each one gets. | New in V12 |
+| [`risk_qstn`](#risk_qstn) | Risk Question | Questions of each version of the risk questionnaire. | New in V12 |
+| [`risk_qstnr`](#risk_qstnr) | Risk Questionnaire | Versions of the risk questionnaire. The questions, scoring and portfolios of a version that has been used are never changed; a change is a new version. | New in V12 |
+| [`risk_rskmtr_lmt`](#risk_rskmtr_lmt) | Risk Riskometer Limit | Most that an investor in each risk tier may hold in very high risk funds and in mid and small cap funds. | New in V12 |
+| [`risk_tier_band`](#risk_tier_band) | Risk Tier Band | Range of scores that puts an investor in each risk tier. | New in V12 |
 | [`rpt_file`](#rpt_file) | Report File | Reports prepared for an investor, such as the capital gains statement for tax filing and the account statement. | New in V9 |
+| [`rt_lmt`](#rt_lmt) | Rate Limit | Counts of recent requests, shared by all copies of the API, used to slow down repeated attempts such as guessing a code. | New in V12 |
 | [`schm_bmrk`](#schm_bmrk) | Scheme Benchmark | Benchmark index that each scheme's performance is measured against. | Existing (assumed columns) |
 | [`schm_comm_rt`](#schm_comm_rt) | Scheme Commission Rate | Trail commission rate that the fund house pays the distributor for each scheme, over time. Applies to regular plans only. | New in V5 |
 | [`schm_ctgry_mstr`](#schm_ctgry_mstr) | Scheme Category Master | SEBI scheme categories used to group and compare funds, such as Large Cap Fund or Liquid Fund. | Existing (assumed columns) |
@@ -66,6 +91,7 @@ Tables marked "assumed columns" already exist in the backend, but their real col
 | [`schm_nav_hist`](#schm_nav_hist) | Scheme NAV History | Net asset value (NAV) of each scheme for every business day, as published by AMFI. Used to value holdings and draw charts. | Existing (assumed columns) |
 | [`schm_perf_snpsht`](#schm_perf_snpsht) | Scheme Performance Snapshot | Past returns of each scheme over standard periods, calculated up to a given date. | Existing (assumed columns) |
 | [`schm_rcmnd`](#schm_rcmnd) | Scheme Recommendation | Schemes the firm or a distributor chooses to feature in the app, with a note for investors. | New in V5 |
+| [`shlf_rvw`](#shlf_rvw) | Shelf Review | Quarterly reviews of funds. Approving one makes its chosen funds the only ones that may be recommended. | New in V12 |
 | [`sip_instl`](#sip_instl) | SIP Instalment | Each due instalment of a SIP and whether it was collected and units were allotted. | New in V8 |
 | [`sip_instl_hist`](#sip_instl_hist) | SIP Instalment History | Earlier versions of sip_instl rows. A row is added automatically before each change or deletion, so past values can be shown to auditors and regulators. | New in V10 |
 | [`sip_plan`](#sip_plan) | SIP Plan | Systematic Investment Plans (SIPs): an instruction to invest a fixed amount in one scheme at regular intervals. | New in V8 |
@@ -96,6 +122,7 @@ Asset management companies (AMCs), also called fund houses, whose schemes are of
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `actv_ind` | Active Indicator | True if the fund house is offered in the app. | BOOLEAN | Yes |  |  |
 
 ### amfi_src_rec_aud
 
@@ -166,6 +193,9 @@ Permanent record of security and business actions, kept as evidence for audits a
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `actr_role_cd` | Actor Role Code | Role the user had when the action took place. | VARCHAR(32) | No |  |  |
+| `usr_agnt_txt` | User Agent Text | Browser or app that sent the request. | TEXT | No |  |  |
+| `st_hash` | State Hash | SHA-256 hash of what was saved by the action, to prove later that it has not been changed. | VARCHAR(128) | No |  |  |
 
 ### bmrk_idx_val
 
@@ -189,7 +219,7 @@ Bank accounts registered by an investor. SIP and purchase money comes from them 
 | Column | Business name | Definition | Type | Required | Key | Allowed values |
 |---|---|---|---|---|---|---|
 | `bnk_acct_id` | Bank Account Identifier | Unique number that identifies this bank account row, assigned by the database. | BIGINT | Yes | PK |  |
-| `ivstr_id` | Investor Identifier | Investor who owns the account. Payments must come from the investor's own account. | BIGINT | Yes | FK to ivstr_prfl |  |
+| `ivstr_id` | Investor Identifier | Investor who owns the account. Payments must come from the investor's own account. | BIGINT | Yes | FK to ivstr_prfl, Unique (combined) |  |
 | `acct_num_encr_txt` | Account Number Encrypted Text | Bank account number, encrypted with AES-256-GCM. | TEXT | Yes |  |  |
 | `acct_last_4_num` | Account Last 4 Number | Last four digits of the account number, for display. | VARCHAR(4) | Yes |  |  |
 | `ifsc_cd` | IFSC Code | IFSC code that identifies the bank branch. | VARCHAR(11) | Yes |  |  |
@@ -202,6 +232,8 @@ Bank accounts registered by an investor. SIP and purchase money comes from them 
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `acct_hash` | Account Hash | Keyed one-way hash of the IFSC and account number, so an investor cannot add the same account twice. | VARCHAR(64) | No | Unique (combined) |  |
+| `exch_sync_ts` | Exchange Sync Timestamp | When the account was last sent to the exchange platform. Empty if it has not been. | TIMESTAMPTZ | No |  |  |
 
 ### bnk_acct_hist
 
@@ -227,6 +259,32 @@ Earlier versions of bnk_acct rows. A row is added automatically before each chan
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `acct_hash` | Account Hash | Value before the change. Keyed one-way hash of the IFSC and account number, so an investor cannot add the same account twice. | VARCHAR(64) | No |  |  |
+| `exch_sync_ts` | Exchange Sync Timestamp | Value before the change. When the account was last sent to the exchange platform. Empty if it has not been. | TIMESTAMPTZ | No |  |  |
+
+### bse_rqst
+
+Every call made to the BSE StAR MF exchange platform, with what was sent and received, kept as evidence if an order is disputed. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `bse_rqst_id` | BSE Request Identifier | Unique number that identifies this BSE Request row, assigned by the database. | BIGINT | Yes | PK |  |
+| `corr_id` | Correlation Identifier | Our own identifier for the call, also written to the logs. | VARCHAR(40) | Yes | Unique |  |
+| `svc_nm` | Service Name | Part of the platform that was called. | VARCHAR(32) | Yes |  |  |
+| `oper_nm` | Operation Name | Operation that was asked for, such as placing an order. | VARCHAR(64) | Yes |  |  |
+| `ref_num` | Reference Number | Our reference for the order, client or mandate the call was about. | VARCHAR(64) | No |  |  |
+| `url_txt` | URL Text | Address that was called. | VARCHAR(255) | Yes |  |  |
+| `sts_cd` | Status Code | Result of the call: sent, ok, failed, or unknown when no clear reply came back. | VARCHAR(20) | Yes |  | SENT, OK, FAILED, UNKNOWN |
+| `http_sts_num` | HTTP Status Number | HTTP status number of the reply. Empty if there was no reply. | INTEGER | No |  |  |
+| `rqst_encr_txt` | Request Encrypted Text | What was sent, encrypted because it contains personal details. | TEXT | Yes |  |  |
+| `resp_encr_txt` | Response Encrypted Text | What came back, encrypted. Empty if there was no reply. | TEXT | No |  |  |
+| `err_txt` | Error Text | What went wrong. Empty if nothing did. | VARCHAR(255) | No |  |  |
+| `dur_ms_cnt` | Duration Millisecond Count | How long the call took, in milliseconds. | INTEGER | No |  |  |
+| `fnsh_ts` | Finished Timestamp | When the reply came back or the call was given up. | TIMESTAMPTZ | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
 ### clbk_rqst
 
@@ -243,6 +301,28 @@ Requests from investors or visitors for a phone call at a chosen time. New in V6
 | `slot_end_ts` | Slot End Timestamp | End of the time slot chosen for the call. | TIMESTAMPTZ | Yes |  |  |
 | `sts_cd` | Status Code | Progress of the request: requested, assigned, completed or cancelled. | VARCHAR(20) | Yes |  | REQUESTED, ASSIGNED, COMPLETED, CANCELLED |
 | `asgn_to_usr_id` | Assigned To User Identifier | Staff member or distributor who will make the call. Empty until assigned. | BIGINT | No | FK to usr |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `slot_txt` | Slot Text | Time slot in words, as the person saw it when choosing. | VARCHAR(120) | No |  |  |
+
+### cmplnc_alrt
+
+Situations that the compliance team must look at, such as an order riskier than the investor's profile. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `cmplnc_alrt_id` | Compliance Alert Identifier | Unique number that identifies this compliance alert row, assigned by the database. | BIGINT | Yes | PK |  |
+| `alrt_typ_cd` | Alert Type Code | What was noticed, such as a risk mismatch or a redemption soon after a bank account change. | VARCHAR(40) | Yes |  | RISK_MISMATCH, CHURN_SWITCH_UNDER_12M, REDEMPTION_POST_BANK_CHANGE, AML_HIGH_VALUE, PARTNER_REGISTRATION_LAPSE, CHANNEL_CONFLICT_ATTEMPT |
+| `svrty_cd` | Severity Code | How serious it is: low, medium, high or critical. | VARCHAR(20) | Yes |  | LOW, MEDIUM, HIGH, CRITICAL |
+| `ivstr_id` | Investor Identifier | Investor the alert is about. Empty if it is not about one investor. | BIGINT | No | FK to ivstr_prfl |  |
+| `prtnr_id` | Partner Identifier | Distributor the alert is about. Empty if it is not about one. | BIGINT | No | FK to prtnr_prfl |  |
+| `ord_line_id` | Order Line Identifier | Order line the alert is about. Empty if it is not about an order. | BIGINT | No | FK to ord_line |  |
+| `dtl_json` | Detail JSON | Facts behind the alert. Never PAN, Aadhaar or bank numbers. | JSONB | Yes |  |  |
+| `rvw_by_usr_id` | Review By User Identifier | Staff member who reviewed the alert. Empty until someone does. | BIGINT | No | FK to usr |  |
+| `rslv_note_txt` | Resolved Note Text | What was decided and why. | TEXT | No |  |  |
+| `sts_cd` | Status Code | Progress of the review: open, investigating, resolved or reported to the principal officer. | VARCHAR(20) | Yes |  | OPEN, INVESTIGATING, RESOLVED, REPORTED_TO_PO |
 | `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
@@ -266,6 +346,7 @@ Proof of each consent a user gave, refused or withdrew, with the wording version
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `usr_agnt_txt` | User Agent Text | Browser or app used to give the answer. | TEXT | No |  |  |
 
 ### cntnt_item
 
@@ -448,6 +529,134 @@ Earlier versions of fmly_grp_mbr rows. A row is added automatically before each 
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
+### fnd_fact
+
+Figures about a fund that no free source publishes, such as how long its manager has been in charge. Loaded from a sheet for now. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_fact_id` | Fund Fact Identifier | Unique number that identifies this fund fact row, assigned by the database. | BIGINT | Yes | PK |  |
+| `amfi_cd` | AMFI Code | AMFI code of the fund. | VARCHAR(32) | Yes | Unique |  |
+| `fact_json` | Fact JSON | The figures, by name. | JSONB | Yes |  |  |
+| `src_nm` | Source Name | Where the figures came from. | VARCHAR(255) | Yes |  |  |
+| `as_of_dt` | As Of Date | Date the figures are for. | DATE | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr
+
+Score of every fund in a review, including those that failed, so a decision can be explained later. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_id` | Fund Score Identifier | Unique number that identifies this fund score row, assigned by the database. | BIGINT | Yes | PK |  |
+| `rvw_id` | Review Identifier | Review the score belongs to. | BIGINT | Yes | FK to shlf_rvw |  |
+| `amfi_cd` | AMFI Code | AMFI code of the fund. Empty if the fund could not be matched. | VARCHAR(32) | No |  |  |
+| `fnd_nm` | Fund Name | Name of the fund, as in the source file. | VARCHAR(255) | Yes |  |  |
+| `ctgry_nm` | Category Name | AMFI's name for the fund's category. | VARCHAR(64) | Yes |  |  |
+| `mdl_cd` | Model Code | Whether the fund was scored as equity or as debt. | VARCHAR(20) | Yes |  | EQUITY, DEBT |
+| `msr_json` | Measure JSON | Figure found for each measure. | JSONB | Yes |  |  |
+| `pctl_json` | Percentile JSON | How the fund compares with its category on each measure, where 100 is the best. | JSONB | Yes |  |  |
+| `fail_json` | Failure JSON | Minimums the fund did not meet. | JSONB | Yes |  |  |
+| `tot_scr` | Total Score | Total score from 0 to 100. Empty if a figure is missing. | NUMERIC(5,2) | No |  |  |
+| `ctgry_rank_num` | Category Rank Number | Place among the funds of its category that meet every minimum. Empty if the fund does not. | INTEGER | No |  |  |
+| `on_shlf_ind` | On Shelf Indicator | True if the fund was chosen for the recommended list. | BOOLEAN | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr_ctgry
+
+SEBI fund categories that are scored, and the benchmark for each. A category that is not listed is not scored. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_ctgry_id` | Fund Score Category Identifier | Unique number that identifies this fund score category row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the scoring rules. | INTEGER | Yes | FK to fnd_scr_ver, Unique (combined) |  |
+| `ctgry_nm` | Category Name | AMFI's name for the category. | VARCHAR(64) | Yes | Unique (combined) |  |
+| `mdl_cd` | Model Code | Whether the category is scored as equity or as debt. | VARCHAR(20) | Yes |  | EQUITY, DEBT |
+| `bmrk_json` | Benchmark JSON | Indices in the benchmark and the share of each, adding up to 1. Empty for debt. | JSONB | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr_fctr
+
+What makes up a fund's score and how much each part counts. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_fctr_id` | Fund Score Factor Identifier | Unique number that identifies this fund score factor row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the scoring rules. | INTEGER | Yes | FK to fnd_scr_ver, Unique (combined) |  |
+| `mdl_cd` | Model Code | Whether the factor is for equity funds or debt funds. | VARCHAR(20) | Yes | Unique (combined) | EQUITY, DEBT |
+| `msr_cd` | Measure Code | What is measured, such as the Sortino ratio. | VARCHAR(32) | Yes | Unique (combined) |  |
+| `wght_pct` | Weight Percent | How much the factor counts. The weights of a model add up to 100. | NUMERIC(8,5) | Yes |  |  |
+| `low_is_bttr_ind` | Low Is Better Indicator | True if a lower figure is better, as with cost. | BOOLEAN | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr_fltr
+
+Minimums a fund must meet to be recommended. A fund without the figure fails too. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_fltr_id` | Fund Score Filter Identifier | Unique number that identifies this fund score filter row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the scoring rules. | INTEGER | Yes | FK to fnd_scr_ver, Unique (combined) |  |
+| `mdl_cd` | Model Code | Whether the minimum is for equity funds or debt funds. | VARCHAR(20) | Yes | Unique (combined) | EQUITY, DEBT |
+| `msr_cd` | Measure Code | What is measured: track record in years, AUM in crore rupees, or manager tenure in years. | VARCHAR(32) | Yes | Unique (combined) |  |
+| `min_val` | Minimum Value | Lowest figure that passes, in the measure's own unit. | NUMERIC(18,2) | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr_idx
+
+Index fund whose returns stand in for an index while bmrk_idx_val has no values for that index. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_idx_id` | Fund Score Index Identifier | Unique number that identifies this fund score index row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the scoring rules. | INTEGER | Yes | FK to fnd_scr_ver, Unique (combined) |  |
+| `bmrk_cd` | Benchmark Code | Code of the index, as in bmrk_idx_val. | VARCHAR(32) | Yes | Unique (combined) |  |
+| `stnd_in_amfi_cd` | Stand In AMFI Code | AMFI code of the fund that stands in. It is a Direct plan, so it may not be in mtl_fnd_schm. | VARCHAR(32) | Yes |  |  |
+| `stnd_in_fnd_nm` | Stand In Fund Name | Name of the fund that stands in. | VARCHAR(255) | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### fnd_scr_ver
+
+Versions of the rules used to score funds for the recommended list. A version that has been used is never changed; a change is a new version. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `fnd_scr_ver_id` | Fund Score Version Identifier | Unique number that identifies this fund score version row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version number, which the other fund score tables refer to. | INTEGER | Yes | Unique |  |
+| `sts_cd` | Status Code | Whether the version is a draft, the one in use, or retired. | VARCHAR(20) | Yes |  | DRAFT, ACTIVE, RETIRED |
+| `min_cvrg_pct` | Minimum Coverage Percent | Share of the total weight that needs real figures before a fund gets a score. | NUMERIC(8,5) | Yes |  |  |
+| `shlf_size_cnt` | Shelf Size Count | Most funds that can be recommended in one category. | INTEGER | Yes |  |  |
+| `min_shlf_scr` | Minimum Shelf Score | Lowest score a recommended fund may have. Empty for no minimum. | INTEGER | No |  |  |
+| `chpst_ter_pct` | Cheapest TER Percent | A fund's cost (TER) must be among the cheapest this percent of its category. Empty for no such rule. | NUMERIC(8,5) | No |  |  |
+| `shlf_vld_mo_cnt` | Shelf Valid Month Count | How many months an approved list of funds lasts. | INTEGER | Yes |  |  |
+| `fact_max_age_dy_cnt` | Fact Maximum Age Day Count | Figures older than this many days are not used. | INTEGER | Yes |  |  |
+| `risk_free_amfi_cd` | Risk Free AMFI Code | AMFI code of the fund whose returns stand for the risk-free rate. | VARCHAR(32) | Yes |  |  |
+| `note_txt` | Note Text | What changed in this version. | VARCHAR(255) | No |  |  |
+| `apprv_by_nm` | Approval By Name | Name of the person who approved it. Empty until it is approved. | VARCHAR(255) | No |  |  |
+| `actv_ts` | Active Timestamp | When the version came into use. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
 ### folio
 
 Account an investor holds with a fund house. One folio can hold several of that fund house's schemes. New in V9.
@@ -463,6 +672,7 @@ Account an investor holds with a fund house. One folio can hold several of that 
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `prtnr_id` | Partner Identifier | Distributor recorded on the folio. Empty if there is none. | BIGINT | No | FK to prtnr_prfl |  |
 
 ### folio_hist
 
@@ -483,6 +693,7 @@ Earlier versions of folio rows. A row is added automatically before each change 
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `prtnr_id` | Partner Identifier | Value before the change. Distributor recorded on the folio. Empty if there is none. | BIGINT | No |  |  |
 
 ### folio_hldr
 
@@ -547,6 +758,7 @@ Financial goals an investor is saving for, such as education or retirement, with
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `yr_cnt` | Year Count | Number of years from setting the goal to its target year. | INTEGER | No |  |  |
 
 ### goal_plan_line
 
@@ -584,6 +796,38 @@ Units an investor holds now in each scheme of a folio, worked out from confirmed
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `mkt_val_amt` | Market Value Amount | Value of the units at the last NAV, in rupees. | NUMERIC(18,2) | No |  |  |
+| `last_nav_amt` | Last NAV Amount | NAV used for that value. | NUMERIC(18,6) | No |  |  |
+| `last_sync_ts` | Last Sync Timestamp | When the holding was last worked out. | TIMESTAMPTZ | No |  |  |
+
+### ivstr_exch_prfl
+
+What an exchange platform needs to know about an investor beyond KYC: occupation, income, address and FATCA answers. One row for each investor. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `ivstr_exch_prfl_id` | Investor Exchange Profile Identifier | Unique number that identifies this investor exchange profile row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ivstr_id` | Investor Identifier | Investor these answers belong to. | BIGINT | Yes | FK to ivstr_prfl, Unique |  |
+| `ocptn_cd` | Occupation Code | Investor's occupation. | VARCHAR(20) | Yes |  | BUSINESS, SERVICE, PROFESSIONAL, AGRICULTURE, RETIRED, HOUSEWIFE, STUDENT, OTHER |
+| `incm_slab_cd` | Income Slab Code | Band the investor's yearly income falls in. | VARCHAR(20) | Yes |  | BELOW_1_LAKH, 1_TO_5_LAKH, 5_TO_10_LAKH, 10_TO_25_LAKH, 25_LAKH_TO_1_CRORE, ABOVE_1_CRORE |
+| `wlth_src_cd` | Wealth Source Code | Where the investor's money mainly comes from. | VARCHAR(20) | Yes |  | SALARY, BUSINESS_INCOME, GIFT, ANCESTRAL_PROPERTY, RENTAL_INCOME, PRIZE_MONEY, ROYALTY, OTHER |
+| `pep_sts_cd` | PEP Status Code | Whether the investor is a politically exposed person (PEP), or related to one. | VARCHAR(10) | Yes |  | NO, YES, RELATIVE |
+| `brth_plc_nm` | Birth Place Name | Town or city of birth, asked for FATCA. | VARCHAR(40) | Yes |  |  |
+| `brth_ctry_cd` | Birth Country Code | Country of birth, as an ISO 3166 code. | VARCHAR(2) | Yes |  |  |
+| `tax_rsdnc_ctry_cd` | Tax Residency Country Code | Country where the investor pays tax, as an ISO 3166 code. | VARCHAR(2) | Yes |  |  |
+| `addr_line_1_txt` | Address Line 1 Text | First line of the address, within the exchange's 40-character limit. | VARCHAR(40) | Yes |  |  |
+| `addr_line_2_txt` | Address Line 2 Text | Second line of the address. | VARCHAR(40) | No |  |  |
+| `addr_line_3_txt` | Address Line 3 Text | Third line of the address. | VARCHAR(40) | No |  |  |
+| `city_nm` | City Name | City of the address. | VARCHAR(35) | Yes |  |  |
+| `st_cd` | State Code | Exchange's 2-letter code for the state. | VARCHAR(2) | Yes |  |  |
+| `pstl_cd` | Postal Code | PIN code of the address. | VARCHAR(6) | Yes |  |  |
+| `ctry_cd` | Country Code | Country of the address, as an ISO 3166 code. | VARCHAR(2) | Yes |  |  |
+| `ckyc_num` | CKYC Number | Investor's number in the Central KYC registry. Empty if it is not known. | VARCHAR(14) | No |  |  |
+| `fatca_cnfrm_ts` | FATCA Confirmed Timestamp | When the investor confirmed the FATCA and tax residency answers. | TIMESTAMPTZ | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
 ### ivstr_prfl
 
@@ -605,6 +849,11 @@ Investor who owns the investments: identity confirmed by KYC, tax status, assign
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `chnl_tag_cd` | Channel Tag Code | How the investor came to us, such as directly or through a distributor. | VARCHAR(64) | No |  |  |
+| `pan_hash` | PAN Hash | Keyed one-way hash of the PAN. Unique, so one PAN cannot have two investor profiles. | VARCHAR(64) | No | Unique |  |
+| `kra_sts_cd` | KRA Status Code | Investor's status at the KYC registration agency (KRA). | VARCHAR(20) | Yes |  | VALIDATED, REGISTERED, ON_HOLD, REJECTED, NOT_CHECKED |
+| `pep_ind` | PEP Indicator | True if the investor is a politically exposed person (PEP). | BOOLEAN | Yes |  |  |
+| `vuln_ind` | Vulnerable Indicator | True if the investor needs extra care, for example because of age. | BOOLEAN | Yes |  |  |
 
 ### ivstr_prfl_hist
 
@@ -630,6 +879,11 @@ Earlier versions of ivstr_prfl rows. A row is added automatically before each ch
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `chnl_tag_cd` | Channel Tag Code | Value before the change. How the investor came to us, such as directly or through a distributor. | VARCHAR(64) | No |  |  |
+| `pan_hash` | PAN Hash | Value before the change. Keyed one-way hash of the PAN. Unique, so one PAN cannot have two investor profiles. | VARCHAR(64) | No |  |  |
+| `kra_sts_cd` | KRA Status Code | Value before the change. Investor's status at the KYC registration agency (KRA). | VARCHAR(20) | No |  |  |
+| `pep_ind` | PEP Indicator | Value before the change. True if the investor is a politically exposed person (PEP). | BOOLEAN | No |  |  |
+| `vuln_ind` | Vulnerable Indicator | Value before the change. True if the investor needs extra care, for example because of age. | BOOLEAN | No |  |  |
 
 ### ivstr_schm_wtchlst
 
@@ -640,6 +894,20 @@ Schemes a user has saved to follow. Saving a scheme is not an order. Existing (a
 | `ivstr_schm_wtchlst_id` | Investor Scheme Watchlist Identifier | Unique number that identifies this investor scheme watchlist row, assigned by the database. | BIGINT | Yes | PK |  |
 | `usr_id` | User Identifier | User who saved the scheme. | BIGINT | Yes | FK to usr, Unique (combined) |  |
 | `schm_id` | Scheme Identifier | Scheme that was saved. | BIGINT | Yes | FK to mtl_fnd_schm, Unique (combined) |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### job_lock
+
+Makes sure only one copy of the API runs a background job at a time. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `job_lock_id` | Job Lock Identifier | Unique number that identifies this job lock row, assigned by the database. | BIGINT | Yes | PK |  |
+| `job_nm` | Job Name | Name of the background job. | VARCHAR(64) | Yes | Unique |  |
+| `lock_untl_ts` | Lock Until Timestamp | Until when the job is reserved. After that another copy of the API may run it. | TIMESTAMPTZ | Yes |  |  |
 | `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
@@ -683,6 +951,7 @@ Standing permissions an investor gives the bank to debit SIP instalments automat
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `auth_url_txt` | Authorisation URL Text | Page where the investor approves the mandate. Empty once it is not needed. | VARCHAR(1024) | No |  |  |
 
 ### mndt_hist
 
@@ -708,6 +977,7 @@ Earlier versions of mndt rows. A row is added automatically before each change o
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `auth_url_txt` | Authorisation URL Text | Value before the change. Page where the investor approves the mandate. Empty once it is not needed. | VARCHAR(1024) | No |  |  |
 
 ### mtl_fnd_schm
 
@@ -744,6 +1014,11 @@ Mutual fund schemes. Each plan and option, such as Regular Growth, has its own A
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `invst_obj_txt` | Invested Objective Text | What the scheme aims to do, as published by the fund house. | TEXT | No |  |  |
+| `dtl_src_cd` | Detail Source Code | Where the details that are not in AMFI's file came from. MOCK means the figures are made up. | VARCHAR(64) | No |  |  |
+| `dtl_updt_ts` | Detail Updated Timestamp | When those details were last updated. | TIMESTAMPTZ | No |  |  |
+| `exit_load_json` | Exit Load JSON | Exit load as data, for calculations. Empty until a provider supplies it. | JSONB | No |  |  |
+| `actv_ind` | Active Indicator | True if the scheme is offered in the app. | BOOLEAN | Yes |  |  |
 
 ### nmne
 
@@ -770,6 +1045,9 @@ People who receive the units of a folio if the investor dies, or the investor's 
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `grdn_pan_last_4_num` | Guardian PAN Last 4 Number | Last 4 characters of the guardian's PAN. | VARCHAR(4) | No |  |  |
+| `pan_last_4_num` | PAN Last 4 Number | Last 4 characters of the nominee's PAN, for display. | VARCHAR(4) | No |  |  |
+| `rmv_ts` | Removed Timestamp | When the nominee was replaced. Empty for a current nominee. | TIMESTAMPTZ | No |  |  |
 
 ### nmne_hist
 
@@ -800,6 +1078,9 @@ Earlier versions of nmne rows. A row is added automatically before each change o
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `grdn_pan_last_4_num` | Guardian PAN Last 4 Number | Value before the change. Last 4 characters of the guardian's PAN. | VARCHAR(4) | No |  |  |
+| `pan_last_4_num` | PAN Last 4 Number | Value before the change. Last 4 characters of the nominee's PAN, for display. | VARCHAR(4) | No |  |  |
+| `rmv_ts` | Removed Timestamp | Value before the change. When the nominee was replaced. Empty for a current nominee. | TIMESTAMPTZ | No |  |  |
 
 ### onbrd_appl
 
@@ -832,6 +1113,11 @@ KYC application an investor completes before the first investment: personal deta
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `pan_hash` | PAN Hash | Keyed one-way hash of the PAN, used to find a PAN that is already in use without decrypting it. | VARCHAR(64) | No |  |  |
+| `otp_sent_to_txt` | OTP Sent To Text | Masked mobile number that the Aadhaar code was sent to. | VARCHAR(32) | No |  |  |
+| `otp_attmpt_cnt` | OTP Attempt Count | Number of times an Aadhaar code has been entered. | INTEGER | Yes |  |  |
+| `dtl_encr_txt` | Detail Encrypted Text | Identity details returned by the KYC provider, encrypted. | TEXT | No |  |  |
+| `dcd_ts` | Decided Timestamp | When KYC was completed or rejected. Empty until then. | TIMESTAMPTZ | No |  |  |
 
 ### onbrd_appl_hist
 
@@ -868,6 +1154,11 @@ Earlier versions of onbrd_appl rows. A row is added automatically before each ch
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `pan_hash` | PAN Hash | Value before the change. Keyed one-way hash of the PAN, used to find a PAN that is already in use without decrypting it. | VARCHAR(64) | No |  |  |
+| `otp_sent_to_txt` | OTP Sent To Text | Value before the change. Masked mobile number that the Aadhaar code was sent to. | VARCHAR(32) | No |  |  |
+| `otp_attmpt_cnt` | OTP Attempt Count | Value before the change. Number of times an Aadhaar code has been entered. | INTEGER | No |  |  |
+| `dtl_encr_txt` | Detail Encrypted Text | Value before the change. Identity details returned by the KYC provider, encrypted. | TEXT | No |  |  |
+| `dcd_ts` | Decided Timestamp | Value before the change. When KYC was completed or rejected. Empty until then. | TIMESTAMPTZ | No |  |  |
 
 ### onbrd_sts_hist
 
@@ -909,6 +1200,10 @@ Instructions from an investor to buy, start a SIP or redeem. An order changes ho
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `frst_dbt_dt` | First Debit Date | Date money is first taken for the order. Empty for a redemption. | DATE | No |  |  |
+| `expct_pyout_dt` | Expected Payout Date | Date a redemption should reach the bank account. Empty for other orders. | DATE | No |  |  |
+| `otp_chlng_id` | OTP Challenge Identifier | Code that confirmed the order. One code confirms one order. | BIGINT | No | FK to otp_chlng, Unique |  |
+| `rqst_hash` | Request Hash | Hash of the order's contents, so a repeated request with different contents is refused. | VARCHAR(64) | No |  |  |
 
 ### ord_hist
 
@@ -937,6 +1232,10 @@ Earlier versions of ord rows. A row is added automatically before each change or
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `frst_dbt_dt` | First Debit Date | Value before the change. Date money is first taken for the order. Empty for a redemption. | DATE | No |  |  |
+| `expct_pyout_dt` | Expected Payout Date | Value before the change. Date a redemption should reach the bank account. Empty for other orders. | DATE | No |  |  |
+| `otp_chlng_id` | OTP Challenge Identifier | Value before the change. Code that confirmed the order. One code confirms one order. | BIGINT | No |  |  |
+| `rqst_hash` | Request Hash | Value before the change. Hash of the order's contents, so a repeated request with different contents is refused. | VARCHAR(64) | No |  |  |
 
 ### ord_line
 
@@ -961,6 +1260,13 @@ One scheme within an order. Each line is sent to the exchange platform separatel
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `ord_line_ref_num` | Order Line Reference Number | Our own order number for this line, sent to the exchange platform. | VARCHAR(64) | No | Unique |  |
+| `auth_url_txt` | Authorisation URL Text | Page where the investor approves the order. Empty if none is needed. | VARCHAR(512) | No |  |  |
+| `apprv_sts_cd` | Approval Status Code | Whether the investor has approved this line. | VARCHAR(20) | No |  | PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED |
+| `apprv_ts` | Approval Timestamp | When the investor approved it. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `apprv_chnl_cd` | Approval Channel Code | How the investor approved it. | VARCHAR(20) | No |  | WHATSAPP_OTP, SMS_OTP, APP_BIOMETRIC |
+| `suit_sts_cd` | Suitability Status Code | Whether the scheme suits the investor's risk profile. | VARCHAR(30) | No |  | PASSED, OVERRIDDEN_WITH_CONSENT, BLOCKED, NOT_ASSESSED |
+| `allot_amt` | Allotment Amount | Amount the units were allotted for, in rupees. Empty until allotment. | NUMERIC(18,2) | No |  |  |
 
 ### ord_line_hist
 
@@ -989,6 +1295,35 @@ Earlier versions of ord_line rows. A row is added automatically before each chan
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `ord_line_ref_num` | Order Line Reference Number | Value before the change. Our own order number for this line, sent to the exchange platform. | VARCHAR(64) | No |  |  |
+| `auth_url_txt` | Authorisation URL Text | Value before the change. Page where the investor approves the order. Empty if none is needed. | VARCHAR(512) | No |  |  |
+| `apprv_sts_cd` | Approval Status Code | Value before the change. Whether the investor has approved this line. | VARCHAR(20) | No |  |  |
+| `apprv_ts` | Approval Timestamp | Value before the change. When the investor approved it. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `apprv_chnl_cd` | Approval Channel Code | Value before the change. How the investor approved it. | VARCHAR(20) | No |  |  |
+| `suit_sts_cd` | Suitability Status Code | Value before the change. Whether the scheme suits the investor's risk profile. | VARCHAR(30) | No |  |  |
+| `allot_amt` | Allotment Amount | Value before the change. Amount the units were allotted for, in rupees. Empty until allotment. | NUMERIC(18,2) | No |  |  |
+
+### otp_chlng
+
+One-time codes sent to confirm a registration, a sign-in, a password reset or an order. Only a hash of the code is kept. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `otp_chlng_id` | OTP Challenge Identifier | Unique number that identifies this OTP Challenge row, assigned by the database. | BIGINT | Yes | PK |  |
+| `pub_id` | Public Identifier | Random identifier sent to the app to name this code, so the row number is never shown. | VARCHAR(36) | Yes | Unique |  |
+| `prps_cd` | Purpose Code | What the code confirms: a registration, a sign-in, a password reset or an order. | VARCHAR(20) | Yes |  | REGISTRATION, LOGIN, PASSWORD_RESET, ORDER |
+| `usr_id` | User Identifier | User the code was sent to. Empty for a registration, and for a reset asked for an unknown account. | BIGINT | No | FK to usr |  |
+| `otp_hash` | OTP Hash | Keyed one-way hash of the code. The code itself is never stored. | VARCHAR(64) | Yes |  |  |
+| `msk_dest_txt` | Masked Destination Text | Mobile number the code went to, with all but the last 4 digits hidden. | VARCHAR(32) | Yes |  |  |
+| `pyld_encr_txt` | Payload Encrypted Text | Registration details, encrypted, held until the mobile number is confirmed. Empty for other purposes. | TEXT | No |  |  |
+| `cntxt_hash` | Context Hash | Hash of the exact order this code confirms, so it cannot be used for a changed order. Empty when it is not for an order. | VARCHAR(64) | No |  |  |
+| `attmpt_cnt` | Attempt Count | Number of times a code has been entered for this row. | INTEGER | Yes |  |  |
+| `expr_ts` | Expires Timestamp | When the code stops working. | TIMESTAMPTZ | Yes |  |  |
+| `cnsm_ts` | Consumed Timestamp | When the code was used. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
 ### prtnr_prfl
 
@@ -1008,6 +1343,14 @@ Mutual fund distributors (MFDs) registered with AMFI, through whom investors buy
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `prtnr_cd` | Partner Code | Our own short code for the distributor. | VARCHAR(32) | No | Unique |  |
+| `nism_num` | NISM Number | Number of the distributor's NISM certificate. | VARCHAR(64) | No |  |  |
+| `nism_expr_dt` | NISM Expires Date | Date the NISM certificate expires. | DATE | No |  |  |
+| `mdl_typ_cd` | Model Type Code | Business model agreed with the distributor. | VARCHAR(20) | No |  | MODEL_A, MODEL_B |
+| `rvnu_shr_pct` | Revenue Share Percent | Distributor's share of the commission. | NUMERIC(8,5) | No |  |  |
+| `mo_pltfm_fee_amt` | Month Platform Fee Amount | Platform fee the distributor pays each month, in rupees. | NUMERIC(18,2) | No |  |  |
+| `fndng_prtnr_ind` | Founding Partner Indicator | True if the distributor is one of the founding partners. | BOOLEAN | Yes |  |  |
+| `cmplnc_apprv_ts` | Compliance Approval Timestamp | When compliance approved the distributor. Empty until then. | TIMESTAMPTZ | No |  |  |
 
 ### prtnr_prfl_hist
 
@@ -1031,6 +1374,38 @@ Earlier versions of prtnr_prfl rows. A row is added automatically before each ch
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `prtnr_cd` | Partner Code | Value before the change. Our own short code for the distributor. | VARCHAR(32) | No |  |  |
+| `nism_num` | NISM Number | Value before the change. Number of the distributor's NISM certificate. | VARCHAR(64) | No |  |  |
+| `nism_expr_dt` | NISM Expires Date | Value before the change. Date the NISM certificate expires. | DATE | No |  |  |
+| `mdl_typ_cd` | Model Type Code | Value before the change. Business model agreed with the distributor. | VARCHAR(20) | No |  |  |
+| `rvnu_shr_pct` | Revenue Share Percent | Value before the change. Distributor's share of the commission. | NUMERIC(8,5) | No |  |  |
+| `mo_pltfm_fee_amt` | Month Platform Fee Amount | Value before the change. Platform fee the distributor pays each month, in rupees. | NUMERIC(18,2) | No |  |  |
+| `fndng_prtnr_ind` | Founding Partner Indicator | Value before the change. True if the distributor is one of the founding partners. | BOOLEAN | No |  |  |
+| `cmplnc_apprv_ts` | Compliance Approval Timestamp | Value before the change. When compliance approved the distributor. Empty until then. | TIMESTAMPTZ | No |  |  |
+
+### prtnr_pyout_stmt
+
+Monthly statement of what a distributor is paid: their share of the commission, less fees and taxes. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `prtnr_pyout_stmt_id` | Partner Payout Statement Identifier | Unique number that identifies this partner payout statement row, assigned by the database. | BIGINT | Yes | PK |  |
+| `prtnr_id` | Partner Identifier | Distributor who is paid. | BIGINT | Yes | FK to prtnr_prfl |  |
+| `prd_mo_cd` | Period Month Code | Month the statement covers, written as YYYY-MM. | VARCHAR(7) | Yes |  |  |
+| `gross_comm_amt` | Gross Commission Amount | Commission received for the distributor's investors in the month, in rupees. | NUMERIC(18,2) | Yes |  |  |
+| `prtnr_shr_pct` | Partner Share Percent | Distributor's share of that commission. | NUMERIC(8,5) | Yes |  |  |
+| `calc_pyout_amt` | Calculated Payout Amount | Distributor's share in rupees, before deductions. | NUMERIC(18,2) | Yes |  |  |
+| `pltfm_fee_amt` | Platform Fee Amount | Platform fee taken off. | NUMERIC(18,2) | No |  |  |
+| `tds_amt` | TDS Amount | Income tax deducted at source (TDS). | NUMERIC(18,2) | Yes |  |  |
+| `gst_amt` | GST Amount | Goods and services tax (GST). | NUMERIC(18,2) | No |  |  |
+| `clwbk_adj_amt` | Clawback Adjustment Amount | Commission taken back by fund houses, for example after an early redemption. | NUMERIC(18,2) | No |  |  |
+| `net_disb_amt` | Net Disbursed Amount | Amount paid to the distributor after all deductions. | NUMERIC(18,2) | Yes |  |  |
+| `disb_bnk_ref_num` | Disbursed Bank Reference Number | Bank's reference for the payment. Empty until it is paid. | VARCHAR(64) | No |  |  |
+| `sts_cd` | Status Code | Progress of the statement: calculated, disputed, checked or paid. | VARCHAR(20) | Yes |  | CALCULATED, DISPUTED, CHECKED, DISBURSED |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
 ### prvdr_evnt
 
@@ -1050,6 +1425,7 @@ Notifications received from outside providers, such as KYC, payment and mandate 
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `pyld_encr_txt` | Payload Encrypted Text | Full message from the provider, encrypted because it may contain personal details. pyld_json is then left as {}. | TEXT | No |  |  |
 
 ### ptfl_snpsht
 
@@ -1088,6 +1464,10 @@ Money collected from an investor for an order or a SIP instalment. Redemption pa
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `ref_num` | Reference Number | Our own reference for the payment. | VARCHAR(64) | No | Unique |  |
+| `ivstr_id` | Investor Identifier | Investor who pays. | BIGINT | No | FK to ivstr_prfl |  |
+| `pymt_url_txt` | Payment URL Text | Page where the investor pays. Empty if none is needed. | VARCHAR(1024) | No |  |  |
+| `fail_rsn_txt` | Failure Reason Text | Why the payment failed. Empty if it did not. | VARCHAR(500) | No |  |  |
 
 ### pymt_hist
 
@@ -1113,6 +1493,10 @@ Earlier versions of pymt rows. A row is added automatically before each change o
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `ref_num` | Reference Number | Value before the change. Our own reference for the payment. | VARCHAR(64) | No |  |  |
+| `ivstr_id` | Investor Identifier | Value before the change. Investor who pays. | BIGINT | No |  |  |
+| `pymt_url_txt` | Payment URL Text | Value before the change. Page where the investor pays. Empty if none is needed. | VARCHAR(1024) | No |  |  |
+| `fail_rsn_txt` | Failure Reason Text | Value before the change. Why the payment failed. Empty if it did not. | VARCHAR(500) | No |  |  |
 
 ### rfrsh_tkn
 
@@ -1132,6 +1516,172 @@ Tokens that keep a user signed in without asking for the password again. Each on
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
 
+### risk_ans_optn
+
+Answers an investor can choose for each risk question, with the points each one gives. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_ans_optn_id` | Risk Answer Option Identifier | Unique number that identifies this risk answer option row, assigned by the database. | BIGINT | Yes | PK |  |
+| `qstn_id` | Question Identifier | Question the answer belongs to. | BIGINT | Yes | FK to risk_qstn, Unique (combined) |  |
+| `optn_num` | Option Number | Number of the answer within its question. | INTEGER | Yes | Unique (combined) |  |
+| `pnt_cnt` | Point Count | Points the answer gives. | INTEGER | Yes |  |  |
+| `en_txt` | English Text | Answer in English. | VARCHAR(255) | Yes |  |  |
+| `hi_txt` | Hindi Text | Answer in Hindi. Empty means English is shown. | VARCHAR(255) | No |  |  |
+| `mr_txt` | Marathi Text | Answer in Marathi. Empty means English is shown. | VARCHAR(255) | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_asst_rtn
+
+Yearly return assumed for each asset class when a goal proposal is worked out. It is an assumption, not a promise. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_asst_rtn_id` | Risk Asset Return Identifier | Unique number that identifies this risk asset return row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the assumption belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `asst_cls_cd` | Asset Class Code | Asset class, such as equity, debt or gold. | VARCHAR(20) | Yes | Unique (combined) |  |
+| `expct_rtn_pct` | Expected Return Percent | Assumed return in percent a year. | NUMERIC(8,5) | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_mdl_ptfl
+
+Which model portfolio is proposed for each risk tier and number of years to the goal. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_mdl_ptfl_id` | Risk Model Portfolio Identifier | Unique number that identifies this risk model portfolio row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the rule belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `tier_cd` | Tier Code | Risk tier the rule is for. | VARCHAR(30) | Yes | Unique (combined) | CONSERVATIVE, MODERATE, MODERATELY_AGGRESSIVE, AGGRESSIVE |
+| `from_yr_cnt` | From Year Count | Shortest number of years to the goal. | INTEGER | Yes | Unique (combined) |  |
+| `to_yr_cnt` | To Year Count | Longest number of years to the goal. Empty means no upper limit. | INTEGER | No |  |  |
+| `ptfl_cd` | Portfolio Code | Model portfolio that is proposed. | VARCHAR(20) | Yes |  | SHORT_TERM_GOAL, RETIREE, GROWTH_LITE, GROWTH |
+| `wthout_cmpsr_ptfl_cd` | Without Composure Portfolio Code | Portfolio proposed instead if the investor did not pass the composure questions. Empty means the same one. | VARCHAR(20) | No |  | SHORT_TERM_GOAL, RETIREE, GROWTH_LITE, GROWTH |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_prfl
+
+Result of each risk questionnaire an investor has answered. Every result is kept and the newest one counts. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_prfl_id` | Risk Profile Identifier | Unique number that identifies this risk profile row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ivstr_id` | Investor Identifier | Investor who answered. | BIGINT | Yes | FK to ivstr_prfl |  |
+| `cpcty_scr` | Capacity Score | Points for the ability to take risk, such as age, savings and dependants. | INTEGER | Yes |  |  |
+| `tlrnc_scr` | Tolerance Score | Points for the willingness to take risk. | INTEGER | Yes |  |  |
+| `risk_scr` | Risk Score | Score used to choose the tier. | INTEGER | Yes |  |  |
+| `tier_cd` | Tier Code | Risk tier the score gives. | VARCHAR(30) | Yes |  | CONSERVATIVE, MODERATE, MODERATELY_AGGRESSIVE, AGGRESSIVE |
+| `resp_json` | Response JSON | Answer chosen for each question. | JSONB | Yes |  |  |
+| `ver_num` | Version Number | Version of the questionnaire that was answered. | INTEGER | Yes | FK to risk_qstnr |  |
+| `expr_ts` | Expires Timestamp | When the result stops being valid and the investor must answer again. | TIMESTAMPTZ | Yes |  |  |
+| `cmpsr_scr` | Composure Score | Points for composure when markets fall. Empty for versions that do not ask about it. | INTEGER | No |  |  |
+| `cmpsr_cd` | Composure Code | Whether the investor passed the composure questions. Empty for versions that do not ask them. | VARCHAR(20) | No |  | PASSED, NOT_PASSED, UNTESTED |
+| `say_do_gap_ind` | Say Do Gap Indicator | True if what the investor says about risk does not match what they have done in the past. | BOOLEAN | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_ptfl_line
+
+Fund categories in each model portfolio and the share each one gets. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_ptfl_line_id` | Risk Portfolio Line Identifier | Unique number that identifies this risk portfolio line row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the portfolio belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `ptfl_cd` | Portfolio Code | Model portfolio the line belongs to. | VARCHAR(20) | Yes | Unique (combined) | SHORT_TERM_GOAL, RETIREE, GROWTH_LITE, GROWTH |
+| `pos_num` | Position Number | Place of the line in the portfolio. | INTEGER | Yes | Unique (combined) |  |
+| `ctgry_nm` | Category Name | Fund category, such as Flexi Cap. | VARCHAR(60) | Yes |  |  |
+| `asst_cls_cd` | Asset Class Code | Asset class of the category. | VARCHAR(20) | Yes |  |  |
+| `wght_pct` | Weight Percent | Share of the money that goes into the category. The lines of a portfolio add up to 100. | NUMERIC(8,5) | Yes |  |  |
+| `high_risk_ind` | High Risk Indicator | True if funds of this category carry a Very High riskometer. | BOOLEAN | Yes |  |  |
+| `mid_sml_ind` | Mid Small Indicator | True for mid cap and small cap categories. | BOOLEAN | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_qstn
+
+Questions of each version of the risk questionnaire. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_qstn_id` | Risk Question Identifier | Unique number that identifies this risk question row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the question belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `qstn_cd` | Question Code | Short name of the question, such as age. Answers are stored under it. | VARCHAR(32) | Yes | Unique (combined) |  |
+| `sect_cd` | Section Code | What the question measures: ability to take risk, willingness to take it, or composure when markets fall. | VARCHAR(20) | Yes |  | CAPACITY, TOLERANCE, COMPOSURE |
+| `pos_num` | Position Number | Place of the question in the list. | INTEGER | Yes |  |  |
+| `en_txt` | English Text | Question in English. | VARCHAR(500) | Yes |  |  |
+| `hi_txt` | Hindi Text | Question in Hindi. Empty means English is shown. | VARCHAR(500) | No |  |  |
+| `mr_txt` | Marathi Text | Question in Marathi. Empty means English is shown. | VARCHAR(500) | No |  |  |
+| `pass_min_pnt_cnt` | Passed Minimum Point Count | Points an answer needs to pass, for composure questions. Empty for the others. | INTEGER | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_qstnr
+
+Versions of the risk questionnaire. The questions, scoring and portfolios of a version that has been used are never changed; a change is a new version. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_qstnr_id` | Risk Questionnaire Identifier | Unique number that identifies this risk questionnaire row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version number, which the other risk tables refer to. | INTEGER | Yes | Unique |  |
+| `sts_cd` | Status Code | Whether the version is a draft, the one in use, or retired. | VARCHAR(20) | Yes |  | DRAFT, ACTIVE, RETIRED |
+| `vld_mo_cnt` | Valid Month Count | How many months an investor's result stays valid. | INTEGER | Yes |  |  |
+| `note_txt` | Note Text | What changed in this version. | VARCHAR(255) | No |  |  |
+| `apprv_by_nm` | Approval By Name | Name of the person who approved it. Empty until it is approved. | VARCHAR(255) | No |  |  |
+| `actv_ts` | Active Timestamp | When the version came into use. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `rtn_rng_pct` | Return Range Percent | How far above and below the expected return a goal proposal shows. Empty if no range is shown. | NUMERIC(8,5) | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_rskmtr_lmt
+
+Most that an investor in each risk tier may hold in very high risk funds and in mid and small cap funds. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_rskmtr_lmt_id` | Risk Riskometer Limit Identifier | Unique number that identifies this risk riskometer limit row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the limit belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `tier_cd` | Tier Code | Risk tier the limit is for. | VARCHAR(30) | Yes | Unique (combined) | CONSERVATIVE, MODERATE, MODERATELY_AGGRESSIVE, AGGRESSIVE |
+| `cmpsr_pass_ind` | Composure Passed Indicator | True for investors who passed the composure questions. | BOOLEAN | Yes | Unique (combined) |  |
+| `high_risk_pct` | High Risk Percent | Highest share allowed in funds with a Very High riskometer. | NUMERIC(8,5) | Yes |  |  |
+| `mid_sml_pct` | Mid Small Percent | Highest share allowed in mid cap and small cap funds. | NUMERIC(8,5) | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### risk_tier_band
+
+Range of scores that puts an investor in each risk tier. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `risk_tier_band_id` | Risk Tier Band Identifier | Unique number that identifies this risk tier band row, assigned by the database. | BIGINT | Yes | PK |  |
+| `ver_num` | Version Number | Version of the questionnaire the range belongs to. | INTEGER | Yes | FK to risk_qstnr, Unique (combined) |  |
+| `tier_cd` | Tier Code | Risk tier: conservative, moderate, moderately aggressive or aggressive. | VARCHAR(30) | Yes | Unique (combined) | CONSERVATIVE, MODERATE, MODERATELY_AGGRESSIVE, AGGRESSIVE |
+| `min_scr` | Minimum Score | Lowest score in the tier. | INTEGER | Yes |  |  |
+| `max_scr` | Maximum Score | Highest score in the tier. | INTEGER | Yes |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
 ### rpt_file
 
 Reports prepared for an investor, such as the capital gains statement for tax filing and the account statement. New in V9.
@@ -1145,6 +1695,21 @@ Reports prepared for an investor, such as the capital gains statement for tax fi
 | `strg_key_txt` | Storage Key Text | Location of the file in storage. Empty until the report is ready. | VARCHAR(500) | No |  |  |
 | `sts_cd` | Status Code | State of the report: pending, ready, failed or expired. | VARCHAR(20) | Yes |  | PENDING, READY, FAILED, EXPIRED |
 | `expr_ts` | Expires Timestamp | When the report file can no longer be downloaded. | TIMESTAMPTZ | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### rt_lmt
+
+Counts of recent requests, shared by all copies of the API, used to slow down repeated attempts such as guessing a code. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `rt_lmt_id` | Rate Limit Identifier | Unique number that identifies this rate limit row, assigned by the database. | BIGINT | Yes | PK |  |
+| `bckt_txt` | Bucket Text | Which limit this counts, its time window and a hash of who is being counted. | VARCHAR(128) | Yes | Unique |  |
+| `hit_cnt` | Hit Count | Number of requests counted in this window. | INTEGER | Yes |  |  |
+| `expr_ts` | Expires Timestamp | When the window ends and the row can be removed. | TIMESTAMPTZ | Yes |  |  |
 | `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
@@ -1249,6 +1814,7 @@ Past returns of each scheme over standard periods, calculated up to a given date
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `metr_json` | Metric JSON | Returns for each period with how and from which dates each was worked out, as the app shows them. | JSONB | No |  |  |
 
 ### schm_rcmnd
 
@@ -1264,6 +1830,24 @@ Schemes the firm or a distributor chooses to feature in the app, with a note for
 | `sort_seq_num` | Sort Sequence Number | Position in the list. Lower numbers are shown first. | INTEGER | Yes |  |  |
 | `vld_from_dt` | Valid From Date | First date the recommendation is shown. | DATE | Yes |  |  |
 | `vld_to_dt` | Valid To Date | Last date the recommendation is shown. Empty means no end date. | DATE | No |  |  |
+| `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
+| `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
+| `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
+| `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+
+### shlf_rvw
+
+Quarterly reviews of funds. Approving one makes its chosen funds the only ones that may be recommended. New in V12.
+
+| Column | Business name | Definition | Type | Required | Key | Allowed values |
+|---|---|---|---|---|---|---|
+| `shlf_rvw_id` | Shelf Review Identifier | Unique number that identifies this shelf review row, assigned by the database. | BIGINT | Yes | PK |  |
+| `src_nm` | Source Name | File the figures came from. | VARCHAR(255) | Yes |  |  |
+| `sts_cd` | Status Code | Whether the review is a draft or approved. | VARCHAR(20) | Yes |  | DRAFT, APPROVED |
+| `apprv_by_nm` | Approval By Name | Name of the person who approved it. Empty until it is approved. | VARCHAR(255) | No |  |  |
+| `apprv_ts` | Approval Timestamp | When it was approved. Empty until then. | TIMESTAMPTZ | No |  |  |
+| `vld_to_dt` | Valid To Date | Last day the approved list may be used. Empty until it is approved. | DATE | No |  |  |
+| `rule_ver_num` | Rule Version Number | Version of the scoring rules that was used. Empty means version 1. | INTEGER | No | FK to fnd_scr_ver |  |
 | `cre_ts` | Created Timestamp | When the row was created. Filled in automatically. | TIMESTAMPTZ | No |  |  |
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
@@ -1286,6 +1870,8 @@ Each due instalment of a SIP and whether it was collected and units were allotte
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `instl_ref_num` | Instalment Reference Number | Our own order number for the instalment, sent to the exchange platform. | VARCHAR(64) | No | Unique |  |
+| `exch_ref_num` | Exchange Reference Number | Exchange platform's number for the instalment. Empty until it accepts it. | VARCHAR(64) | No |  |  |
 
 ### sip_instl_hist
 
@@ -1308,6 +1894,8 @@ Earlier versions of sip_instl rows. A row is added automatically before each cha
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `instl_ref_num` | Instalment Reference Number | Value before the change. Our own order number for the instalment, sent to the exchange platform. | VARCHAR(64) | No |  |  |
+| `exch_ref_num` | Exchange Reference Number | Value before the change. Exchange platform's number for the instalment. Empty until it accepts it. | VARCHAR(64) | No |  |  |
 
 ### sip_plan
 
@@ -1335,6 +1923,12 @@ Systematic Investment Plans (SIPs): an instruction to invest a fixed amount in o
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `plan_typ_cd` | Plan Type Code | Kind of plan: SIP (invest regularly), STP (move between schemes) or SWP (withdraw regularly). | VARCHAR(10) | Yes |  | SIP, STP, SWP |
+| `prtnr_id` | Partner Identifier | Distributor who gets the commission for this plan. Empty if there is none. | BIGINT | No | FK to prtnr_prfl |  |
+| `tgt_schm_id` | Target Scheme Identifier | Scheme the money moves to, for an STP. Empty for other plans. | BIGINT | No | FK to mtl_fnd_schm |  |
+| `freq_cd` | Frequency Code | How often an instalment falls due. | VARCHAR(20) | Yes |  | MONTHLY, QUARTERLY |
+| `stop_ts` | Stopped Timestamp | When the investor stopped the plan. Empty if it is not stopped. | TIMESTAMPTZ | No |  |  |
+| `stop_rsn_txt` | Stopped Reason Text | Reason the investor gave for stopping. | VARCHAR(255) | No |  |  |
 
 ### sip_plan_hist
 
@@ -1366,6 +1960,12 @@ Earlier versions of sip_plan rows. A row is added automatically before each chan
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `plan_typ_cd` | Plan Type Code | Value before the change. Kind of plan: SIP (invest regularly), STP (move between schemes) or SWP (withdraw regularly). | VARCHAR(10) | No |  |  |
+| `prtnr_id` | Partner Identifier | Value before the change. Distributor who gets the commission for this plan. Empty if there is none. | BIGINT | No |  |  |
+| `tgt_schm_id` | Target Scheme Identifier | Value before the change. Scheme the money moves to, for an STP. Empty for other plans. | BIGINT | No |  |  |
+| `freq_cd` | Frequency Code | Value before the change. How often an instalment falls due. | VARCHAR(20) | No |  |  |
+| `stop_ts` | Stopped Timestamp | Value before the change. When the investor stopped the plan. Empty if it is not stopped. | TIMESTAMPTZ | No |  |  |
+| `stop_rsn_txt` | Stopped Reason Text | Value before the change. Reason the investor gave for stopping. | VARCHAR(255) | No |  |  |
 
 ### supp_cnvrs
 
@@ -1397,6 +1997,7 @@ Individual messages in support chats and questions to the assistant. New in V6.
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `sndr_usr_id` | Sender User Identifier | User who wrote the message. Empty for the assistant and for signed-out visitors. | BIGINT | No | FK to usr |  |
 
 ### tgt_alloc
 
@@ -1435,6 +2036,8 @@ Transactions confirmed by the fund house's registrar. This is the official recor
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `sip_instl_id` | SIP Instalment Identifier | SIP instalment that led to the transaction. Empty if it did not come from a SIP. | BIGINT | No | FK to sip_instl |  |
+| `goal_id` | Goal Identifier | Goal the money was invested for. Empty if there is none. | BIGINT | No | FK to goal |  |
 
 ### txn_hist
 
@@ -1461,6 +2064,8 @@ Earlier versions of txn rows. A row is added automatically before each change or
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `sip_instl_id` | SIP Instalment Identifier | Value before the change. SIP instalment that led to the transaction. Empty if it did not come from a SIP. | BIGINT | No |  |  |
+| `goal_id` | Goal Identifier | Value before the change. Goal the money was invested for. Empty if there is none. | BIGINT | No |  |  |
 
 ### usr
 
@@ -1478,6 +2083,9 @@ Login account of everyone who uses the platform: investors, distributors, operat
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `open_id` | Open Identifier | User's identifier at an outside sign-in service. Empty for users who sign in with a password. | VARCHAR(64) | No | Unique |  |
+| `full_nm` | Full Name | Name shown for the user. For an investor it is filled in once KYC confirms it, as in ivstr_prfl.full_nm. | VARCHAR(255) | No |  |  |
+| `last_lgn_ts` | Last Login Timestamp | When the user last signed in. Empty if they never have. | TIMESTAMPTZ | No |  |  |
 
 ### usr_cred
 
@@ -1514,6 +2122,9 @@ Earlier versions of usr rows. A row is added automatically before each change or
 | `cre_usr_id` | Created User Identifier | Value before the change. User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | Value before the change. When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | Value before the change. User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `open_id` | Open Identifier | Value before the change. User's identifier at an outside sign-in service. Empty for users who sign in with a password. | VARCHAR(64) | No |  |  |
+| `full_nm` | Full Name | Value before the change. Name shown for the user. For an investor it is filled in once KYC confirms it, as in ivstr_prfl.full_nm. | VARCHAR(255) | No |  |  |
+| `last_lgn_ts` | Last Login Timestamp | Value before the change. When the user last signed in. Empty if they never have. | TIMESTAMPTZ | No |  |  |
 
 ### usr_sess
 
@@ -1532,3 +2143,5 @@ One row each time a user signs in on a device or browser. Existing (assumed colu
 | `cre_usr_id` | Created User Identifier | User or process that created the row. | VARCHAR(32) | No |  |  |
 | `updt_ts` | Updated Timestamp | When the row was last changed. The application must set it on every change. | TIMESTAMPTZ | No |  |  |
 | `updt_usr_id` | Updated User Identifier | User or process that last changed the row. | VARCHAR(32) | No |  |  |
+| `pub_id` | Public Identifier | Random identifier of the session used inside sign-in tokens, so the row number is never shown. | VARCHAR(36) | No | Unique |  |
+| `rvk_rsn_cd` | Revoked Reason Code | Why the session was ended early, such as signing out. Empty if it was not. | VARCHAR(32) | No |  |  |

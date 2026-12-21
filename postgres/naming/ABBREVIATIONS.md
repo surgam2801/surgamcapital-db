@@ -1,6 +1,6 @@
 # Approved abbreviations
 
-310 terms. Rules for using and adding them are in [NAMING_STANDARD.md](NAMING_STANDARD.md).
+420 terms. Rules for using and adding them are in [NAMING_STANDARD.md](NAMING_STANDARD.md).
 The source list is `abbreviations.csv`.
 
 ## Class words (end every column)
@@ -37,18 +37,28 @@ The source list is `abbreviations.csv`.
 | AMFI | `AMFI` | Association of Mutual Funds in India |
 | ARN | `ARN` | AMFI Registration Number |
 | AUM | `AUM` | Assets Under Management |
+| BSE | `BSE` | Bombay Stock Exchange |
+| CKYC | `CKYC` | Central KYC |
 | EUIN | `EUIN` | Employee Unique Identification Number |
+| FATCA | `FATCA` | Foreign Account Tax Compliance Act |
+| GST | `GST` | Goods and Services Tax |
+| HTTP | `HTTP` | Hypertext Transfer Protocol |
 | IDCW | `IDCW` | Income Distribution cum Capital Withdrawal |
 | IFSC | `IFSC` | Indian Financial System Code |
 | IP | `IP` | Internet Protocol |
 | ISIN | `ISIN` | International Securities Identification Number (ISO 6166) |
+| KRA | `KRA` | KYC Registration Agency |
 | KYC | `KYC` | Know Your Customer |
 | NAV | `NAV` | Net Asset Value |
+| NISM | `NISM` | National Institute of Securities Markets |
 | OTP | `OTP` | One-Time Password |
 | PAN | `PAN` | Permanent Account Number |
+| PEP | `PEP` | Politically Exposed Person |
 | RTA | `RTA` | Registrar and Transfer Agent |
 | SHA256 | `SHA256` |  |
 | SIP | `SIP` | Systematic Investment Plan |
+| TDS | `TDS` | Tax Deducted at Source |
+| TER | `TER` | Total Expense Ratio |
 | UMRN | `UMRN` | Unique Mandate Reference Number |
 | UPI | `UPI` | Unified Payments Interface |
 | URL | `URL` | Uniform Resource Locator |
@@ -96,46 +106,69 @@ The source list is `abbreviations.csv`.
 | Access | `ACCS` |  |
 | Account | `ACCT` | Accounts |
 | Action | `ACTN` | Actions |
-| Active | `ACTV` |  |
+| Active | `ACTV` | Activated |
+| Actor | `ACTR` |  |
+| Adjustment | `ADJ` | Adjustments |
 | Advisor | `ADVSR` | Adviser, Advisors |
 | After | `AFTR` |  |
+| Age | `AGE` |  |
 | Agent | `AGNT` |  |
+| Alert | `ALRT` | Alerts |
 | All | `ALL` |  |
 | Allocation | `ALLOC` | Allocations |
 | Allotment | `ALLOT` | Allotted |
 | Allowed | `ALWD` |  |
 | Answer | `ANS` | Answers |
 | Application | `APPL` | Applications |
+| Approval | `APPRV` | Approved |
 | As | `AS` |  |
 | Asset | `ASST` | Assets |
 | Assigned | `ASGN` | Assign |
 | Assistant | `ASSTNT` |  |
+| Attempt | `ATTMPT` | Attempts |
 | Audit | `AUD` |  |
+| Authorisation | `AUTH` | Authorization |
 | Average | `AVG` |  |
 | Balance | `BAL` | Balances |
+| Band | `BAND` | Bands |
 | Bank | `BNK` | Banks |
 | Benchmark | `BMRK` |  |
+| Better | `BTTR` |  |
 | Birth | `BRTH` |  |
 | Body | `BODY` |  |
 | Branch | `BRNCH` |  |
 | Browse | `BRWS` |  |
+| Bucket | `BCKT` |  |
 | By | `BY` |  |
+| Calculated | `CALC` | Calculation |
 | Callback | `CLBK` |  |
 | Cancelled | `CNCL` | Cancel, Cancellation |
+| Capacity | `CPCTY` |  |
 | Category | `CTGRY` | Categories |
+| Challenge | `CHLNG` | Challenges |
 | Changed | `CHG` | Change |
+| Channel | `CHNL` |  |
+| Cheapest | `CHPST` |  |
 | Checksum | `CHKSUM` |  |
 | City | `CITY` |  |
 | Class | `CLS` | Classes, Classification |
+| Clawback | `CLWBK` |  |
 | Client | `CLNT` | Clients |
 | Close | `CLOSE` | Closed, Closing |
 | Commission | `COMM` |  |
+| Compliance | `CMPLNC` |  |
+| Composure | `CMPSR` |  |
+| Confirmed | `CNFRM` | Confirmation |
 | Consent | `CNSNT` |  |
+| Consumed | `CNSM` |  |
 | Content | `CNTNT` |  |
+| Context | `CNTXT` |  |
 | Conversation | `CNVRS` | Conversations |
 | Core | `CORE` |  |
+| Correlation | `CORR` |  |
 | Cost | `COST` |  |
 | Country | `CTRY` |  |
+| Coverage | `CVRG` |  |
 | Created | `CRE` | Create |
 | Credential | `CRED` | Credentials |
 | Currency | `CCY` |  |
@@ -144,56 +177,79 @@ The source list is `abbreviations.csv`.
 | Cutoff | `CTOFF` |  |
 | Data | `DATA` |  |
 | Day | `DY` | Days, Daily |
+| Debit | `DBT` |  |
+| Decided | `DCD` | Decision |
 | Declaration | `DECL` | Declarations |
 | Delete | `DEL` | Deleted |
+| Destination | `DEST` |  |
 | Detail | `DTL` | Details |
+| Disbursed | `DISB` | Disbursement |
 | Display | `DSPL` |  |
+| Do | `DO` |  |
 | Document | `DOC` | Documents |
 | Due | `DUE` |  |
+| Duration | `DUR` |  |
 | Effective | `EFF` |  |
 | Email | `EMAIL` |  |
 | Enabled | `ENBL` |  |
 | Encrypted | `ENCR` |  |
 | End | `END` |  |
+| English | `EN` |  |
 | Entity | `ENTY` |  |
 | Error | `ERR` |  |
 | Event | `EVNT` | Events |
 | Exchange | `EXCH` |  |
 | Execution | `EXEC` |  |
 | Exit | `EXIT` |  |
+| Expected | `EXPCT` |  |
 | Expense | `EXPN` |  |
 | Expires | `EXPR` | Expiry, Expiration |
 | Expression | `EXPRSN` |  |
 | External | `EXTL` |  |
+| Fact | `FACT` | Facts |
+| Factor | `FCTR` | Factors |
 | Failure | `FAIL` | Failed |
 | Family | `FMLY` |  |
+| Fee | `FEE` | Fees |
 | File | `FILE` | Files |
+| Filter | `FLTR` | Filters |
 | Financial | `FIN` |  |
 | Finished | `FNSH` |  |
+| First | `FRST` |  |
 | Folio | `FOLIO` | Folios |
+| Founding | `FNDNG` |  |
+| Free | `FREE` |  |
 | Frequency | `FREQ` |  |
 | From | `FROM` |  |
 | Full | `FULL` |  |
 | Fund | `FND` | Funds |
+| Gap | `GAP` |  |
 | Gender | `GNDR` |  |
 | Given | `GVN` |  |
 | Goal | `GOAL` | Goals |
+| Gross | `GROSS` |  |
 | Group | `GRP` | Groups |
 | Growth | `GRWTH` |  |
 | Guardian | `GRDN` |  |
+| High | `HIGH` |  |
+| Hindi | `HI` |  |
 | History | `HIST` |  |
+| Hit | `HIT` | Hits |
 | Holder | `HLDR` | Holders |
 | Holding | `HLDG` | Holdings |
 | Hour | `HR` | Hours, Hourly |
 | Icon | `ICON` |  |
 | Idempotency | `IDMPT` |  |
+| In | `IN` |  |
 | Inception | `INCPT` |  |
+| Income | `INCM` |  |
 | Index | `IDX` |  |
 | Inflation | `INFL` |  |
 | Instalment | `INSTL` | Instalments, Installment |
 | Interest | `INTR` |  |
 | Invested | `INVST` | Investment, Investments |
 | Investor | `IVSTR` | Investors |
+| Is | `IS` |  |
 | Issue | `ISSU` |  |
 | Item | `ITEM` | Items |
 | Job | `JOB` |  |
@@ -204,31 +260,47 @@ The source list is `abbreviations.csv`.
 | Latest | `LTST` |  |
 | Launch | `LNCH` |  |
 | Level | `LVL` |  |
+| Limit | `LMT` | Limits |
 | Line | `LINE` | Lines |
 | Load | `LOAD` |  |
-| Lock | `LOCK` |  |
+| Lock | `LOCK` | Locked |
+| Login | `LGN` |  |
+| Low | `LOW` | Lower |
 | Lumpsum | `LMPSM` |  |
 | Manager | `MGR` |  |
 | Mandate | `MNDT` | Mandates |
+| Marathi | `MR` |  |
 | Market | `MKT` |  |
+| Masked | `MSK` |  |
 | Master | `MSTR` |  |
 | Match | `MTCH` |  |
 | Maximum | `MAX` | Max |
+| Measure | `MSR` | Measures |
 | Member | `MBR` | Members |
 | Message | `MSG` | Messages |
 | Method | `MTHD` |  |
+| Metric | `METR` | Metrics |
+| Mid | `MID` |  |
+| Millisecond | `MS` | Milliseconds |
 | Minimum | `MIN` | Min |
 | Minor | `MINOR` |  |
 | Mobile | `MOB` |  |
 | Mode | `MODE` |  |
+| Model | `MDL` | Models |
 | Month | `MO` | Months, Monthly |
 | Mutual | `MTL` |  |
+| Net | `NET` |  |
 | Next | `NXT` |  |
 | Nominee | `NMNE` | Nominees |
 | Note | `NOTE` | Notes |
+| Objective | `OBJ` |  |
+| Occupation | `OCPTN` |  |
 | Of | `OF` |  |
 | Offer | `OFR` |  |
+| On | `ON` |  |
 | Onboarding | `ONBRD` |  |
+| Open | `OPEN` |  |
+| Operation | `OPER` |  |
 | Opt | `OPT` |  |
 | Option | `OPTN` |  |
 | Order | `ORD` | Orders |
@@ -236,15 +308,23 @@ The source list is `abbreviations.csv`.
 | Outcome | `OTCM` |  |
 | Paid | `PAID` |  |
 | Partner | `PRTNR` | Partners |
+| Passed | `PASS` | Pass |
 | Password | `PWD` |  |
 | Paused | `PAUS` | Pause |
 | Payload | `PYLD` |  |
 | Payment | `PYMT` | Payments |
+| Payout | `PYOUT` | Payouts |
+| Percentile | `PCTL` | Percentiles |
 | Performance | `PERF` |  |
+| Period | `PRD` |  |
 | Phone | `PHN` | Telephone |
 | Pick | `PICK` |  |
+| Place | `PLC` |  |
 | Plan | `PLAN` | Plans |
+| Platform | `PLTFM` |  |
+| Point | `PNT` | Points |
 | Portfolio | `PTFL` |  |
+| Position | `POS` |  |
 | Postal | `PSTL` |  |
 | Price | `PRC` |  |
 | Primary | `PRM` |  |
@@ -252,11 +332,16 @@ The source list is `abbreviations.csv`.
 | Product | `PROD` |  |
 | Profile | `PRFL` | Profiles |
 | Provider | `PRVDR` | Providers |
+| Public | `PUB` |  |
 | Published | `PUBL` |  |
 | Purchase | `PRCH` |  |
 | Purpose | `PRPS` |  |
 | Quality | `QLTY` |  |
 | Quarter | `QTR` | Quarters, Quarterly |
+| Question | `QSTN` | Questions |
+| Questionnaire | `QSTNR` | Questionnaires |
+| Range | `RNG` |  |
+| Rank | `RANK` |  |
 | Ratio | `RATIO` |  |
 | Raw | `RAW` |  |
 | Read | `READ` |  |
@@ -270,49 +355,70 @@ The source list is `abbreviations.csv`.
 | Rejection | `REJ` | Rejected |
 | Relationship | `RLTN` |  |
 | Remark | `RMRK` | Remarks |
+| Removed | `RMV` | Removal |
 | Replacement | `RPLC` | Replaced |
 | Report | `RPT` | Reports |
 | Request | `RQST` | Requests |
 | Required | `REQD` |  |
-| Resolved | `RSLV` |  |
+| Residency | `RSDNC` |  |
+| Resolved | `RSLV` | Resolution |
+| Response | `RESP` | Responses |
 | Return | `RTN` | Returns |
-| Review | `RVW` |  |
+| Revenue | `RVNU` |  |
+| Review | `RVW` | Reviewed |
 | Revoked | `RVK` |  |
 | Risk | `RISK` |  |
+| Riskometer | `RSKMTR` |  |
 | Role | `ROLE` |  |
+| Rule | `RULE` | Rules |
+| Say | `SAY` |  |
 | Schedule | `SCHED` |  |
 | Scheme | `SCHM` | Schemes |
+| Section | `SECT` |  |
 | Seen | `SEEN` |  |
 | Sender | `SNDR` |  |
+| Sent | `SENT` |  |
 | Sequence | `SEQ` |  |
+| Service | `SVC` |  |
 | Session | `SESS` | Sessions |
 | Set | `SET` |  |
 | Severity | `SVRTY` |  |
 | Share | `SHR` |  |
+| Shelf | `SHLF` |  |
 | Signature | `SIGN` |  |
 | Since | `SINCE` |  |
+| Size | `SIZE` |  |
+| Slab | `SLAB` |  |
 | Slot | `SLOT` |  |
 | Slug | `SLUG` |  |
+| Small | `SML` |  |
 | Snapshot | `SNPSHT` | Snapshots |
 | Sort | `SORT` |  |
 | Source | `SRC` |  |
+| Stand | `STND` |  |
 | Start | `STRT` | Started |
 | State | `ST` |  |
+| Statement | `STMT` | Statements |
 | Status | `STS` |  |
 | Step | `STEP` |  |
+| Stopped | `STOP` | Stop |
 | Storage | `STRG` |  |
 | Subcategory | `SCTGRY` |  |
 | Submitted | `SBMT` |  |
+| Suitability | `SUIT` |  |
 | Summary | `SMRY` |  |
 | Support | `SUPP` |  |
-| Sync | `SYNC` |  |
+| Sync | `SYNC` | Synced |
+| Tag | `TAG` |  |
 | Target | `TGT` |  |
 | Tax | `TAX` |  |
 | Team | `TEAM` |  |
 | Theme | `THEME` |  |
+| Tier | `TIER` | Tiers |
 | Title | `TTL` |  |
 | To | `TO` |  |
 | Token | `TKN` | Tokens |
+| Tolerance | `TLRNC` |  |
 | Topic | `TOPIC` | Topics |
 | Total | `TOT` |  |
 | Trade | `TRD` |  |
@@ -328,7 +434,11 @@ The source list is `abbreviations.csv`.
 | Valid | `VLD` |  |
 | Verification | `VRFY` | Verified |
 | Version | `VER` |  |
+| Vulnerable | `VULN` |  |
 | Watchlist | `WTCHLST` |  |
+| Wealth | `WLTH` |  |
 | Week | `WK` | Weeks, Weekly |
+| Weight | `WGHT` | Weights |
 | Withdrawn | `WTHDR` | Withdrawal |
+| Without | `WTHOUT` |  |
 | Written | `WRTN` |  |

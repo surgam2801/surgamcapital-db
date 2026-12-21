@@ -2,7 +2,7 @@
 -- (the RDS master user, or postgres locally), through scripts/bootstrap.sh, which passes the
 -- passwords as psql variables so they never sit in a file:
 --
---   surgam_owner     owns the schema; only migrations (npm run migrate:prod) use it
+--   surgam_owner     owns the tables; only the files that create or change tables use it
 --   surgam_app       the API: reads and writes rows, cannot create, change or drop tables
 --   surgam_readonly  reports and support look-ups: read only
 \set ON_ERROR_STOP on

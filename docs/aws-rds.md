@@ -42,15 +42,16 @@ data passes about 1 TB.
      scripts/bootstrap.sh
    ```
    Store the three new passwords in Secrets Manager, one secret each.
-3. Run the API's migrations as `surgam_owner`, then fix up the rights:
+3. Create the tables as `surgam_owner`, then fix up the rights:
    ```bash
-   DATABASE_URL=postgres://surgam_owner:...@<endpoint>:5432/surgamcapital DATABASE_CA_FILE=ap-south-1-bundle.pem npm run migrate:prod
+   psql "postgres://surgam_owner:...@<endpoint>:5432/surgamcapital?sslmode=verify-full&sslrootcert=ap-south-1-bundle.pem" -X -q -f postgres/create_tables.sql
    OWNER_URL="postgres://surgam_owner:...@<endpoint>:5432/surgamcapital?sslmode=verify-full&sslrootcert=ap-south-1-bundle.pem" scripts/after-migrate.sh
    ```
 4. Run the API as `surgam_app`:
    `DATABASE_URL=postgres://surgam_app:...@<endpoint>:5432/surgamcapital` and `DATABASE_CA_FILE=<path to the bundle>`.
 
-Every deploy then runs step 3 before the new API version starts.
+When a later version changes tables, run its new migration file as `surgam_owner`, then `after-migrate.sh`, before the
+new API version starts. `create_tables.sql` is only for an empty database.
 
 ## Restore drill
 

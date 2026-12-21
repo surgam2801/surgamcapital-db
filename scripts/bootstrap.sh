@@ -32,4 +32,4 @@ psql "$ADMIN_URL" -X -q \
   -v readonly_password="$SURGAM_READONLY_PASSWORD" \
   -f sql/01-roles.sql
 
-echo "Database $DB_NAME is ready. Next: run the API's migrations as surgam_owner, then scripts/after-migrate.sh."
+echo "Database $DB_NAME is ready. Next: run postgres/create_tables.sql as surgam_owner, then scripts/after-migrate.sh."

@@ -2,8 +2,8 @@
 
 Plain SQL for PostgreSQL 17 (local and AWS Aurora).
 
-A local PostgreSQL 17 database, `surgam_dev`, with 71 tables: 17 history tables, the 52 from the Surgam Capital
-mobile backend plan, and 2 added later (`exch_clnt`, `folio_hldr`). All names follow the [naming standard](naming/NAMING_STANDARD.md).
+A local PostgreSQL 17 database, `surgam_dev`, with 95 tables: 17 history tables, the 52 from the Surgam Capital
+mobile backend plan, 2 added later (`exch_clnt`, `folio_hldr`), and 24 that only the API (`surgamcapital-api`) had. All names follow the [naming standard](naming/NAMING_STANDARD.md).
 
 ## Documents
 
@@ -15,6 +15,7 @@ mobile backend plan, and 2 added later (`exch_clnt`, `folio_hldr`). All names fo
 | [naming/ABBREVIATIONS.md](naming/ABBREVIATIONS.md) | Business term to abbreviation list |
 | `naming/Naming_Standard.xlsx` | All of the above in Excel, with a name converter |
 | `naming/abbreviations.csv`, `naming/schema_name_mapping.csv` | The same lists for scripts; the mapping also records the old names |
+| `naming/api_name_mapping.csv` | Every column of the API's own tables, where it is in this database, and which values change |
 
 ## SQL files
 
@@ -28,9 +29,12 @@ mobile backend plan, and 2 added later (`exch_clnt`, `folio_hldr`). All names fo
 | `migration/V9__portfolio_and_reports.sql` | 6 | Folios, joint holders, transactions, holdings, reports |
 | `migration/V10__history.sql` | 17 | History tables and the triggers that fill them |
 | `migration/V11__definitions.sql` | | Business definition of every table and column, stored as comments |
-| `setup_local.sql` | | Creates `surgam_dev` and runs all of the files above |
+| `migration/V12__api_tables.sql` | 24 | Tables that only the API had: one-time codes, exchange records, compliance alerts, payouts, risk questionnaire, fund scoring |
+| `migration/V13__api_columns.sql` | | 73 columns that only the API had, on 25 existing tables and their history tables |
+| `create_tables.sql` | | Runs all of the files above, in order, in the database you are connected to. The API uses this list too |
+| `setup_local.sql` | | Creates `surgam_dev` and runs `create_tables.sql` |
 | `rebuild_local.sql` | | Deletes and recreates `surgam_dev`; stops if any table has data |
-| `sample_data/` | | Fictional sample data for every main table; see below |
+| `sample_data/` | | Sample data, including the API's mock data; see below |
 
 ## Create the database on another PC
 
@@ -40,7 +44,7 @@ Run this from the repository root, and enter the local `postgres` password:
 & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -X -q -h localhost -U postgres -d postgres -f postgres/setup_local.sql
 ```
 
-It ends with `tables_created` and `71`. It stops if `surgam_dev` already exists.
+It ends with `tables_created` and `95`. It stops if `surgam_dev` already exists.
 
 ## Load sample data
 
@@ -50,8 +54,8 @@ After the tables are created, run this from the repository root:
 & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -X -q -h localhost -U postgres -d surgam_dev -f postgres/sample_data/load_sample_data.sql
 ```
 
-It ends with `tables_with_sample_data` and `55`: every main table, plus one history table that the
-load's own updates fill. It loads all or nothing, and stops if the tables already contain data.
+It ends with `tables_with_sample_data` and `67`, and `sample_rows` and `38325`. The tables left empty are 16 history
+tables and 12 of the new ones, for which the API has no mock data. It loads all or nothing, and stops if the tables already contain data.
 
 | File | Sample data |
 |---|---|
@@ -60,10 +64,26 @@ load's own updates fill. It loads all or nothing, and stops if the tables alread
 | `03_kyc_bank_and_mandates.sql` | 4 KYC applications (one under review), bank accounts, mandates, exchange client codes |
 | `04_goals_and_support.sql` | 3 goals with their schemes, target asset mix, watchlists, support chats, callback requests |
 | `05_folios_orders_and_holdings.sql` | 5 folios (one joint), nominees and an opt-out, 6 orders, 2 SIPs with 7 instalments each, payments, transactions, holdings, December portfolio values, reports |
+| `06_api_fund_catalogue.sql` | 54 fund houses and 3,031 schemes with categories, benchmarks and commission rates |
+| `07_api_index_values.sql` | 10 made-up indices, 26,090 daily values |
+| `08_api_risk_rules.sql` | Both versions of the risk questionnaire, with scoring, model portfolios and limits |
+| `09_api_users_and_kyc.sql` | 7 users (1 distributor, 6 investors), sign-in, KYC in different states, bank accounts, mandates, nominees |
+| `10_api_goals_and_support.sql` | Goals, target mix, recommended schemes, watchlist, support chat, audit events |
+| `11_api_orders_and_holdings.sql` | 19 orders in different states, 8 SIPs with 240 instalments, payments, transactions, holdings |
 
-All people, PANs, bank accounts, fund houses and NAVs are fictional. Emails use `example.com`, and
-"encrypted" values are placeholders. The password hashes match no password, so nobody can sign in
-with these users until the app sets real credentials.
+Files 01 to 05 use IDs below 1000. All their people, PANs, bank accounts, fund houses and NAVs are fictional.
+Emails use `example.com`, and "encrypted" values are placeholders. The password hashes match no password, so
+nobody can sign in with these users until the app sets real credentials.
+
+Files 06 to 11 are the mock data that the API used to make for itself, moved to these tables:
+
+- **IDs are the API's plus 1000**, so they never clash with files 01 to 05.
+- **The people and all figures are made up**, but fund houses, scheme names and ISINs are AMFI's real ones.
+- **The 6 investors have a known password**, given in the API's README. Never load these files on a server.
+- **Encrypted values and keyed hashes need the development key they were made with** (`API_MASTER_SECRET`).
+  It is not in this repository. With another key the API cannot read the PANs and bank accounts.
+- **Mobile numbers end in 0101 to 0106** instead of the API's 0001 to 0006, which files 01 to 05 already use.
+- The selfie pictures are not included, only their records.
 
 Once sample data is loaded, `rebuild_local.sql` refuses to run. To start again, delete the database
 in psql with `DROP DATABASE surgam_dev WITH (FORCE);`, which also deletes all of its data, then run
@@ -84,8 +104,22 @@ in psql with `DROP DATABASE surgam_dev WITH (FORCE);`, which also deletes all of
 
 Useful commands: `\dt` lists the tables, `\d ord` describes one, `\q` exits.
 
+## Run the API and the app on it
+
+1. Put `DATABASE_URL=postgres://postgres@localhost:5432/surgam_dev` in the `.env` of `surgamcapital-api`
+   (with your `postgres` password after the user name, `postgres:<password>@`, if it has one), and start it with
+   `npm run dev`.
+2. Start the mobile app with `--dart-define=API_BASE_URL=http://localhost:3000`.
+3. Sign in as `priya.nair` or another of the 6 investors. The API's README has their password.
+
+The API's background jobs then work on the sample data: the pending orders are completed within a minute.
+
 ## Known limits
 
+- **The API (`surgamcapital-api`) uses these tables and has none of its own.** Change both together: a new migration
+  here, then the API's `drizzle/schema.ts`. A test in the API fails when they disagree.
+- **Columns added in V13 come after the audit columns**, because PostgreSQL adds new columns at the end. So
+  `rebuild_local.sql` ends with `tables_with_audit_columns_last` and `56`, not 95.
 - **The 21 existing tables use assumed columns.** The plan names them but does not list their
   columns. Replace the stand-in with the backend's real V1 to V4 migrations.
 - **IDs are `BIGINT`, but the mobile backend plan specifies UUID.** The backend code and its real

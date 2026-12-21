@@ -1,4 +1,4 @@
--- Run after every `npm run migrate:prod` (scripts/after-migrate.sh does it). Safe to repeat.
+-- Run after creating the tables and after every migration (scripts/after-migrate.sh does it). Safe to repeat.
 -- Covers tables created before the default privileges existed, and keeps the
 -- append-only tables append-only for the API user.
 \set ON_ERROR_STOP on
@@ -8,23 +8,14 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO surgam_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO surgam_readonly;
 GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO surgam_readonly;
 
--- The migrations journal, so backups taken as surgam_readonly include it.
+-- Units confirmed by the exchange (txn), the audit trail (aud_evnt) and old versions of rows (the
+-- _hist tables, which triggers fill) are never changed or removed by the app.
 DO $$
+DECLARE t text;
 BEGIN
-  IF to_regnamespace('drizzle') IS NOT NULL THEN
-    GRANT USAGE ON SCHEMA drizzle TO surgam_readonly;
-    GRANT SELECT ON ALL TABLES IN SCHEMA drizzle TO surgam_readonly;
-    GRANT SELECT ON ALL SEQUENCES IN SCHEMA drizzle TO surgam_readonly;
-  END IF;
-END $$;
-
--- Units confirmed by the exchange and the audit trail are never changed or removed by the app.
-DO $$
-BEGIN
-  IF to_regclass('public.transactions') IS NOT NULL THEN
-    REVOKE UPDATE, DELETE, TRUNCATE ON public.transactions FROM surgam_app;
-  END IF;
-  IF to_regclass('public.immutable_audit_logs') IS NOT NULL THEN
-    REVOKE UPDATE, DELETE, TRUNCATE ON public.immutable_audit_logs FROM surgam_app;
-  END IF;
+  FOR t IN SELECT tablename FROM pg_tables
+           WHERE schemaname = 'public' AND (tablename IN ('txn', 'aud_evnt') OR tablename LIKE '%\_hist')
+  LOOP
+    EXECUTE format('REVOKE UPDATE, DELETE, TRUNCATE ON public.%I FROM surgam_app', t);
+  END LOOP;
 END $$;

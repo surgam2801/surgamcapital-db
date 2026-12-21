@@ -19,6 +19,7 @@ abbreviation per word.
 | `ABBREVIATIONS.md` | The same dictionary as a readable page |
 | `Naming_Standard.xlsx` | Everything in Excel, with a name converter |
 | `schema_name_mapping.csv` | Change record: each old name, business name and standard name |
+| `api_name_mapping.csv` | Each API table and column, and its standard name |
 
 In the dictionary, `also_covers` lists other forms that share the abbreviation
 (Orders uses `ORD`). For acronyms it gives the full form.

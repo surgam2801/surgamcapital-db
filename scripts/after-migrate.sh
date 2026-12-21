@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-applies the users' rights after the API's migrations. Safe to run any number of times.
+# Re-applies the users' rights after the tables are created or changed. Safe to run any number of times.
 #
 #   OWNER_URL=postgres://surgam_owner:<password>@<host>:5432/surgamcapital scripts/after-migrate.sh
 set -euo pipefail

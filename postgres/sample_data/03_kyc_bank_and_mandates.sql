@@ -15,7 +15,7 @@ INSERT INTO onbrd_appl (onbrd_appl_id, usr_id, appl_ref_num, sts_cd, full_nm, br
     'COMPLETED', '1590', 'DIGILOCKER', 'DEMO-KYC-SESSION-0003', NULL),
  (4, 8, 'KYC-2026-000004', 'SUBMITTED', 'Karan Mehta',  '1995-08-09', 'MALE',   '22, Demo Heights', 'Linking Road',
     'Mumbai', 'Maharashtra', '400050', 'RESIDENT_INDIVIDUAL', 'SAMPLE-ENCRYPTED-PAN-0004', '432M', '2026-12-17 11:55+05:30',
-    'UNDER_REVIEW', '6402', 'APPLICANT', 'DEMO-KYC-SESSION-0004', NULL);
+    'UNDER_REVIEW', '6402', 'APPLICANT', NULL, NULL); -- no agency reference, so the API does not ask for a result and this one stays under review
 
 INSERT INTO onbrd_sts_hist (appl_id, from_sts_cd, to_sts_cd, chg_by_usr_id, rmrk_txt, cre_ts) VALUES
  (1, NULL,        'DRAFT',     5,    NULL,                                 '2026-06-01 10:00+05:30'),

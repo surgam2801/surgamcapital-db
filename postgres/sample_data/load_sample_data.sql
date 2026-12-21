@@ -1,7 +1,10 @@
 -- Loads sample data into an empty surgam_dev, after setup_local.sql has created the tables:
 --   psql -h localhost -U postgres -d surgam_dev -f postgres/sample_data/load_sample_data.sql
 -- All or nothing: it runs in one transaction and stops at the first error.
--- Everything is fictional: people, PANs, bank accounts, fund houses, schemes and NAVs.
+-- Files 01 to 05 are fictional: people, PANs, bank accounts, fund houses, schemes and NAVs. They use IDs below 1000.
+-- Files 06 to 11 are the mock data that the API used to make for itself. They use IDs from 1001. The people and
+-- all figures are made up too, but the fund houses and scheme names are real. Development only: these users have
+-- a known password.
 -- Once loaded, rebuild_local.sql refuses to run because the tables contain data.
 \set ON_ERROR_STOP on
 -- The files are UTF-8 (they contain Hindi text). Windows psql would otherwise read them as WIN1252.
@@ -35,6 +38,12 @@ END $$;
 \ir 03_kyc_bank_and_mandates.sql
 \ir 04_goals_and_support.sql
 \ir 05_folios_orders_and_holdings.sql
+\ir 06_api_fund_catalogue.sql
+\ir 07_api_index_values.sql
+\ir 08_api_risk_rules.sql
+\ir 09_api_users_and_kyc.sql
+\ir 10_api_goals_and_support.sql
+\ir 11_api_orders_and_holdings.sql
 
 DO $$
 DECLARE t text;
